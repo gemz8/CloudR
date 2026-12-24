@@ -54,13 +54,31 @@
   .btn.blue{background:linear-gradient(135deg,#38bdf8,#0369a1);color:#fff;border:none}
   .btn.danger{color:#dc2626}
   .btn:disabled{opacity:.45;cursor:default}
-  #timeline{position:relative;display:flex;gap:6px;margin-top:12px;min-height:58px}
-  .clip{position:relative;border-radius:11px;padding:8px 9px;min-width:64px;overflow:hidden;cursor:pointer;
+  #timeline{position:relative;display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;min-height:58px}
+  .clipShape{display:block;width:100%;margin-top:7px;min-height:34px;border-radius:8px;
+    border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;
+    font-size:12px;font-weight:700;padding:4px 6px}
+  .clipShape option{color:#141a26}
+  .clip{position:relative;border-radius:11px;padding:8px 9px;min-width:148px;overflow:hidden;cursor:pointer;
     background:linear-gradient(150deg,#1e293b,#0f172a);color:#e2e8f0;border:2px solid transparent;text-align:left}
   .clip.video{background:linear-gradient(150deg,#7c2d12,#431407)}
   .clip.image{background:linear-gradient(150deg,#14532d,#052e16)}
   .clip.sel{border-color:var(--gold2)}
+  .clip{padding-right:36px}
   .clip .nm{display:block;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .clipX{position:absolute;top:5px;right:5px;width:26px;height:26px;min-height:26px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.45);background:rgba(220,38,38,.92);color:#fff;
+    font-size:14px;font-weight:900;line-height:1;display:grid;place-items:center;padding:0;z-index:2}
+  .clipX:active{transform:scale(.92)}
+  .choiceGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  @media (max-width:460px){ .choiceGrid{grid-template-columns:1fr 1fr} }
+  .choiceBtn{border:1px solid var(--line);background:var(--panel2);border-radius:12px;
+    padding:11px 10px;font-weight:800;font-size:13.5px;min-height:48px;text-align:left}
+  .choiceBtn small{display:block;font-weight:600;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .choiceBtn.on{background:linear-gradient(135deg,var(--gold2),#d99a16);color:#1a1200;border-color:transparent}
+  .choiceBtn.on small{color:rgba(26,18,0,.72)}
+  .splitRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  .splitRow .choiceBtn{text-align:center}
   .clip .du{display:block;font-size:11px;opacity:.8;margin-top:2px}
   #playheadLine{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--gold2);border-radius:2px;pointer-events:none;box-shadow:0 0 8px rgba(245,197,66,.8)}
   .clipTools{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
@@ -157,7 +175,7 @@
         </div>
         <input type="file" id="fileMedia" accept="video/*,image/*" multiple hidden>
         <div id="timeline"><div id="playheadLine"></div></div>
-        <p class="hint" id="clipLimitNote">Add up to <b>5 videos or photos</b> — they join together in order into one Reel. Tap a clip to select it, drag or use Move to change order. Your first upload replaces the demo scenes.</p>
+        <p class="hint" id="clipLimitNote">Add up to <b>5 videos or photos</b> — they join together in order into one Reel. Tap a clip to select it. Tap the red <b>✕</b> at the right of a clip name to delete that clip. Under each clip name, choose its <b>shape</b> — Full frame, Rounded card, Circle, Square, Diamond or Arch. Drag or use Move to change order. Your first upload replaces the demo scenes.</p>
         <div class="clipTools">
           <div class="cardTitle" id="clipName">Selected clip</div>
           <div class="sliderRow"><label for="clipDur">Clip length</label>
@@ -224,7 +242,12 @@
             <select id="textAnim">
               <option value="fade">Fade in</option><option value="slide" selected>Slide up</option>
               <option value="zoom">Zoom in</option><option value="pop">Pop</option>
-              <option value="type">Typewriter</option><option value="none">None</option>
+              <option value="bounce">Bounce in</option><option value="wave">Wave letters</option>
+              <option value="drop">Letters drop</option><option value="type">Typewriter</option>
+              <option value="glow">Glow pulse</option><option value="rainbow">Rainbow colours</option>
+              <option value="spin">Spin in</option><option value="flip">Flip in</option>
+              <option value="blur">Blur in</option><option value="swing">Swing</option>
+              <option value="none">None</option>
             </select></div>
           <div class="field"><label for="textFont">Font style — modern fonts</label>
             <select id="textFont">
@@ -307,11 +330,30 @@
           <button class="btn" data-text-pos="bottom">↓ Bottom</button>
           <button class="btn" data-text-pos="reset">Reset size &amp; position</button>
         </div>
-        <div class="colorRow"><div class="field"><label for="textColor">Headline colour</label>
-          <input type="color" id="textColor" value="#ffffff"></div></div>
+        <h2 class="sec" style="margin-top:18px">Font colours</h2>
+        <div class="field" style="margin-bottom:4px"><label>Tap a colour for the headline</label></div>
+        <div class="swatches" id="fontSwatches">
+          <button class="swatch" data-font-color="#ffffff" style="background:#ffffff" aria-label="White"></button>
+          <button class="swatch" data-font-color="#f5c542" style="background:#f5c542" aria-label="Gold"></button>
+          <button class="swatch" data-font-color="#38bdf8" style="background:#38bdf8" aria-label="Blue"></button>
+          <button class="swatch" data-font-color="#f472b6" style="background:#f472b6" aria-label="Pink"></button>
+          <button class="swatch" data-font-color="#f87171" style="background:#f87171" aria-label="Red"></button>
+          <button class="swatch" data-font-color="#4ade80" style="background:#4ade80" aria-label="Green"></button>
+          <button class="swatch" data-font-color="#a78bfa" style="background:#a78bfa" aria-label="Purple"></button>
+          <button class="swatch" data-font-color="#22d3ee" style="background:#22d3ee" aria-label="Cyan"></button>
+        </div>
+        <div class="colorRow">
+          <div class="field"><label for="textColor">Headline colour</label>
+            <input type="color" id="textColor" value="#ffffff"></div>
+          <div class="field"><label for="descColor">Description colour</label>
+            <input type="color" id="descColor" value="#ffffff"></div>
+          <div class="field"><label for="detailsColor">Details colour</label>
+            <input type="color" id="detailsColor" value="#f5c542"></div>
+        </div>
         <div class="toggleRow">
           <button class="toggle" id="showText" aria-pressed="true"><span class="dot"></span>Show text</button>
           <button class="toggle" id="flyText" aria-pressed="true"><span class="dot"></span>Flying text</button>
+          <button class="toggle" id="glassCard" aria-pressed="true"><span class="dot"></span>Flying glass card</button>
         </div>
 
         <h2 class="sec" style="margin-top:20px">Icon links</h2>
@@ -417,7 +459,51 @@
 
       <!-- ADJUST -->
       <section class="tabPage" id="page-adjust">
-        <h2 class="sec">Background &amp; blur area</h2>
+        <h2 class="sec">Animated background</h2>
+        <p class="hint" style="margin:0 0 12px">When the video is a little small, this moving background shows all around it — in the preview <b>and</b> in the downloaded video. Tap one:</p>
+        <div class="choiceGrid" id="animBgGrid" role="group" aria-label="Animated background">
+          <button class="choiceBtn on" data-anim-bg="none" aria-pressed="true">None<small>normal background below</small></button>
+          <button class="choiceBtn" data-anim-bg="mist" aria-pressed="false">Mist / Smoke<small>soft smoke drifting</small></button>
+          <button class="choiceBtn" data-anim-bg="gold" aria-pressed="false">Gold particles<small>gold dust rising</small></button>
+          <button class="choiceBtn" data-anim-bg="waves" aria-pressed="false">Blue glow waves<small>glowing waves moving</small></button>
+          <button class="choiceBtn" data-anim-bg="sparkles" aria-pressed="false">Sparkles / Stars<small>stars twinkling</small></button>
+          <button class="choiceBtn" data-anim-bg="rays" aria-pressed="false">Light rays<small>light shining from top</small></button>
+          <button class="choiceBtn" data-anim-bg="bokeh" aria-pressed="false">Bokeh circles<small>big soft colour circles</small></button>
+          <button class="choiceBtn" data-anim-bg="gradient" aria-pressed="false">Gradient flow<small>colours slowly changing</small></button>
+          <button class="choiceBtn" data-anim-bg="rain" aria-pressed="false">Rain / Water drops<small>drops falling — sapphire</small></button>
+          <button class="choiceBtn" data-anim-bg="embers" aria-pressed="false">Fire embers<small>sparks rising — ruby</small></button>
+          <button class="choiceBtn" data-anim-bg="snow" aria-pressed="false">Snow / Dust<small>white dust falling</small></button>
+        </div>
+        <div class="sliderRow"><label for="bgSpeed">Background speed</label>
+          <input type="range" id="bgSpeed" min="10" max="220" step="5" value="100"><output id="bgSpeedVal">100%</output></div>
+        <div class="colorRow"><div class="field"><label for="bgAnimColor">Background effect colour</label>
+          <input type="color" id="bgAnimColor" value="#f5c542"></div></div>
+        <p class="hint" style="margin:0 0 18px">Use <b>Video size</b> below — smaller video = more animated background showing around it.</p>
+
+        <h2 class="sec">Split screen — 2, 3 or 4 places</h2>
+        <p class="hint" style="margin:0 0 12px">Show the video in <b>2, 3 or 4 places at the same time</b>, each place a different angle and effect.</p>
+        <div class="splitRow" role="group" aria-label="Split screen places">
+          <button class="choiceBtn on" data-split="1" aria-pressed="true">1<small>normal</small></button>
+          <button class="choiceBtn" data-split="2" aria-pressed="false">2<small>places</small></button>
+          <button class="choiceBtn" data-split="3" aria-pressed="false">3<small>places</small></button>
+          <button class="choiceBtn" data-split="4" aria-pressed="false">4<small>places</small></button>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="splitSource">What shows in each place</label>
+            <select id="splitSource">
+              <option value="same" selected>Same video — different angles</option>
+              <option value="different">Different clips from timeline</option>
+            </select></div>
+          <div class="field"><label for="splitEffect">Angles &amp; effects</label>
+            <select id="splitEffect">
+              <option value="both" selected>Different angles + colour effects</option>
+              <option value="angles">Different angles only</option>
+              <option value="effects">Colour effects only</option>
+              <option value="plain">Plain — all the same</option>
+            </select></div>
+        </div>
+
+        <h2 class="sec" style="margin-top:22px">Background &amp; blur area</h2>
         <div class="grid2">
           <div class="field"><label for="bgMode">Background style</label>
             <select id="bgMode">
@@ -434,7 +520,9 @@
           <input type="range" id="mediaScale" min="45" max="160" step="1" value="88"><output id="mediaScaleVal">88%</output></div>
         <div class="sliderRow"><label for="mediaY">Video position ↑↓</label>
           <input type="range" id="mediaY" min="0" max="100" step="1" value="42"><output id="mediaYVal">42%</output></div>
-        <p class="hint">Blur area adjust: <b>Blur amount</b> = how strong the blur is. <b>Video size</b> smaller = bigger blur area around it. <b>Position</b> moves the video up or down.</p>
+        <div class="sliderRow"><label for="mediaX">Video position ←→</label>
+          <input type="range" id="mediaX" min="0" max="100" step="1" value="50"><output id="mediaXVal">50%</output></div>
+        <p class="hint">Video size adjust: <b>Video size</b> smaller = video shows smaller with background around it; bigger = zoom in and crop. <b>Position ↑↓ / ←→</b> moves the video. <b>Blur amount</b> = how strong the blur background is. These work with every background style.</p>
 
         <h2 class="sec" style="margin-top:22px">Picture adjust</h2>
         <div class="sliderRow"><label for="brightness">Brightness</label>
@@ -527,6 +615,8 @@ function fmt(t){ var m = Math.floor(t/60), s = t - m*60; return m + ":" + (s<10?
 var clips = [], selId = null, nextId = 1;
 var playhead = 0, playing = false, lastTs = 0, exporting = false, exportCancel = false;
 var logoImg = null, buttonRects = [];
+var animBgValue = "none";   /* animated background choice */
+var splitMode = 1;          /* 1 = normal, 2/3/4 = split screen places */
 /* Design space is always 720 wide; DH follows the selected social size.
    vidW/vidH are the real export pixels. No copyright/footer text is drawn. */
 var DW = 720, DH = 1280, vidW = 720, vidH = 1280;
@@ -548,7 +638,7 @@ var hasMusic = false, hasVoiceTrack = false;
 
 function makeClip(type, name, dur){
   return { id: nextId++, type:type, name:name, duration:dur, trimStart:0, speed:1,
-           url:null, el:null, sourceDur:0, scene: (nextId % 2) };
+           url:null, el:null, sourceDur:0, scene: (nextId % 2), shape:"full" };
 }
 clips.push(makeClip("demo","Demo — Gem shine",4));
 clips.push(makeClip("demo","Demo — Sapphire orbit",4));
@@ -574,13 +664,44 @@ function renderTimeline(){
   var tl = $("timeline");
   tl.querySelectorAll(".clip").forEach(function(n){ n.remove(); });
   clips.forEach(function(c, i){
-    var b = document.createElement("button");
+    var b = document.createElement("div");
     b.className = "clip " + c.type + (c.id===selId ? " sel" : "");
     b.style.flex = c.duration + " 1 0";
     b.draggable = true;
+    b.setAttribute("role","button");
+    b.setAttribute("tabindex","0");
     b.innerHTML = '<span class="nm"></span><span class="du">' + c.duration.toFixed(1) + 's · ' +
-      (c.type==="demo" ? "demo" : c.type) + '</span>';
+      (c.type==="demo" ? "demo" : c.type) + '</span>' +
+      '<button type="button" class="clipX" aria-label="Delete this clip" title="Delete this clip">✕</button>' +
+      '<select class="clipShape" aria-label="Shape for this clip">' +
+      '<option value="full">▭ Full frame</option>' +
+      '<option value="rounded">▢ Rounded card</option>' +
+      '<option value="circle">● Circle</option>' +
+      '<option value="square">■ Square</option>' +
+      '<option value="diamond">◆ Diamond</option>' +
+      '<option value="arch">∩ Arch</option></select>';
     b.querySelector(".nm").textContent = c.name;
+    var shapeSel = b.querySelector(".clipShape");
+    shapeSel.value = c.shape || "full";
+    shapeSel.addEventListener("click", function(e){ e.stopPropagation(); });
+    shapeSel.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
+    shapeSel.addEventListener("change", function(e){
+      e.stopPropagation();
+      c.shape = shapeSel.value;
+      selId = c.id;
+      if(c.shape!=="full" && num("mediaScale")>=95){
+        $("mediaScale").value = 84;
+        $("mediaScaleVal").textContent = "84%";
+      }
+      renderTimeline(); syncClipTools();
+      seekTo(clipStart(clips.indexOf(c)));
+      if(!playing) playAll();
+    });
+    b.querySelector(".clipX").addEventListener("click", function(e){
+      e.stopPropagation(); e.preventDefault();
+      deleteClip(c.id);
+    });
+    b.querySelector(".clipX").addEventListener("pointerdown", function(e){ e.stopPropagation(); });
     b.addEventListener("click", function(){ selId = c.id; seekTo(clipStart(i)); renderTimeline(); syncClipTools(); });
     b.addEventListener("dragstart", function(e){ e.dataTransfer.setData("text/plain", String(c.id)); });
     b.addEventListener("dragover", function(e){ e.preventDefault(); });
@@ -675,20 +796,30 @@ $("trimStart").addEventListener("input", function(){
 $("clipSpeed").addEventListener("change", function(){
   var c = selClip(); if(c) c.speed = parseFloat($("clipSpeed").value);
 });
-$("btnDel").addEventListener("click", function(){
-  if(clips.length<=1){
-    $("clipLimitNote").innerHTML = "<b>One clip must stay.</b> Add another video or photo first, then delete this one.";
-    return;
+function deleteClip(id){
+  var i = clips.findIndex(function(x){ return x.id===id; });
+  if(i<0) return;
+  var gone = clips[i];
+  if(gone.type==="video" && gone.el){ try{ gone.el.pause(); }catch(e){} }
+  clips.splice(i,1);
+  if(!clips.length){
+    var d = makeClip("demo","Demo — Gem shine",4);
+    clips.push(d); selId = d.id;
+    $("clipLimitNote").innerHTML = "<b>Deleted ✓</b> That was the last clip, so a demo scene is showing. Add your video or photo with <b>＋ Add video / photo</b>.";
+  } else {
+    selId = clips[Math.max(0, Math.min(i, clips.length-1))].id;
+    $("clipLimitNote").innerHTML = "<b>Deleted ✓</b> " + clips.length + " of 5 clips left — they play in order as one Reel.";
   }
-  var i = selIndex(); clips.splice(i,1);
-  selId = clips[Math.max(0,i-1)].id; playhead = clamp(playhead,0,totalDur());
-  renderTimeline(); syncClipTools();
-});
+  playhead = clamp(playhead, 0, Math.max(0,totalDur()-0.01));
+  syncMedia(true);
+  renderTimeline(); syncClipTools(); updateTransport();
+}
+$("btnDel").addEventListener("click", function(){ deleteClip(selId); });
 $("btnDup").addEventListener("click", function(){
   if(!canAddClip()) return;
   var c = selClip(); if(!c) return;
   var n = makeClip(c.type, c.name + " copy", c.duration);
-  n.trimStart = c.trimStart; n.speed = c.speed; n.url = c.url; n.sourceDur = c.sourceDur; n.scene = c.scene;
+  n.trimStart = c.trimStart; n.speed = c.speed; n.url = c.url; n.sourceDur = c.sourceDur; n.scene = c.scene; n.shape = c.shape;
   if(c.type==="video"){ var v=document.createElement("video"); v.src=c.url; v.playsInline=true; v.preload="auto"; n.el=v; }
   if(c.type==="image"){ var im=new Image(); im.src=c.url; n.el=im; }
   clips.splice(selIndex()+1,0,n); selId=n.id; renderTimeline(); syncClipTools();
@@ -701,7 +832,7 @@ $("btnSplit").addEventListener("click", function(){
     if(t > acc+0.3 && t < acc + c.duration - 0.3){
       var local = t - acc;
       var n = makeClip(c.type, c.name + " (2)", c.duration - local);
-      n.speed = c.speed; n.url = c.url; n.sourceDur = c.sourceDur; n.scene = c.scene;
+      n.speed = c.speed; n.url = c.url; n.sourceDur = c.sourceDur; n.scene = c.scene; n.shape = c.shape;
       n.trimStart = c.trimStart + local*c.speed;
       if(c.type==="video"){ var v=document.createElement("video"); v.src=c.url; v.playsInline=true; v.preload="auto"; n.el=v; }
       if(c.type==="image"){ var im=new Image(); im.src=c.url; n.el=im; }
@@ -758,10 +889,16 @@ function currentClipAt(t){
 }
 function syncMedia(force){
   var cur = currentClipAt(Math.min(playhead, Math.max(0, clipsDur() - 0.001)));
+  var paneClips = [];
+  if(cur && splitMode>1 && $("splitSource").value==="different"){
+    for(var pi=0; pi<splitMode; pi++) paneClips.push(clips[(cur.index+pi)%clips.length]);
+  }
   clips.forEach(function(c){
     if(c.type!=="video" || !c.el) return;
-    if(cur && c === cur.clip){
-      var want = c.trimStart + cur.local * c.speed;
+    var inPane = paneClips.indexOf(c) >= 0;
+    if(cur && (c === cur.clip || inPane)){
+      var localFor = (c === cur.clip) ? cur.local : (cur.local % Math.max(0.1,c.duration));
+      var want = c.trimStart + localFor * c.speed;
       c.el.playbackRate = c.speed;
       if(force || Math.abs(c.el.currentTime - want) > 0.4){
         try{ c.el.currentTime = want; }catch(e){}
@@ -810,6 +947,7 @@ document.querySelectorAll(".iconTick").forEach(function(tk){
 var sliderOutputs = [
 ["logoSize","logoSizeVal",""],["lineSpeed","lineSpeedVal",""],["lineThick","lineThickVal",""],
   ["blurAmt","blurAmtVal",""],["mediaScale","mediaScaleVal","%"],["mediaY","mediaYVal","%"],
+  ["mediaX","mediaXVal","%"],["bgSpeed","bgSpeedVal","%"],
   ["brightness","brightnessVal",""],["contrast","contrastVal",""],["saturation","saturationVal",""],
   ["warmth","warmthVal",""],["clarity","clarityVal",""],["vignette","vignetteVal",""],
   ["voiceVol","voiceVolVal",""],["musicVol","musicVolVal",""],["origVol","origVolVal",""],
@@ -826,7 +964,7 @@ $("voiceRate").addEventListener("input", function(){ $("voiceRateVal").textConte
 $("voicePitch").addEventListener("input", function(){ $("voicePitchVal").textContent = num("voicePitch").toFixed(2); });
 var resettingAdjust = false;
 $("btnResetAdjust").addEventListener("click", function(){
-  var defs = {brightness:100,contrast:100,saturation:100,warmth:0,clarity:0,vignette:25,blurAmt:28,mediaScale:88,mediaY:42};
+  var defs = {brightness:100,contrast:100,saturation:100,warmth:0,clarity:0,vignette:25,blurAmt:28,mediaScale:88,mediaY:42,mediaX:50};
   resettingAdjust = true;
   Object.keys(defs).forEach(function(k){
     $(k).value = defs[k];
@@ -837,15 +975,56 @@ $("btnResetAdjust").addEventListener("click", function(){
 /* Blur amount / video size / video position only show in Blur mode, and
    background colour only in Colour mode — switch mode automatically when
    those controls are touched, so they never look broken. */
-["mediaScale","mediaY"].forEach(function(id){
+["mediaScale","mediaY","mediaX"].forEach(function(id){
   $(id).addEventListener("input", function(){
-    if(!resettingAdjust && $("bgMode").value==="cover") $("bgMode").value = "blur";
+    if(!resettingAdjust && animBgValue==="none" && $("bgMode").value==="cover" && num("mediaScale")<100)
+      $("bgMode").value = "blur";
   });
 });
 $("blurAmt").addEventListener("input", function(){
-  if(!resettingAdjust && $("bgMode").value!=="blur") $("bgMode").value = "blur";
+  if(!resettingAdjust && animBgValue==="none" && $("bgMode").value!=="blur") $("bgMode").value = "blur";
 });
-$("bgColor").addEventListener("input", function(){ $("bgMode").value = "color"; });
+$("bgColor").addEventListener("input", function(){ if(animBgValue==="none") $("bgMode").value = "color"; });
+/* font colour swatches set the headline colour */
+document.querySelectorAll("#fontSwatches .swatch").forEach(function(sw){
+  sw.addEventListener("click", function(){ $("textColor").value = sw.getAttribute("data-font-color"); });
+});
+/* animated background choice — sensible effect colour per background,
+   and shrink the video a little so the background shows around it */
+var ANIM_BG_COLORS = { mist:"#cbd5e1", gold:"#f5c542", waves:"#38bdf8", sparkles:"#ffffff",
+  rays:"#fde68a", bokeh:"#f472b6", gradient:"#a78bfa", rain:"#7dd3fc", embers:"#fb923c", snow:"#ffffff" };
+document.querySelectorAll("[data-anim-bg]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    animBgValue = btn.getAttribute("data-anim-bg");
+    document.querySelectorAll("[data-anim-bg]").forEach(function(b){
+      var on = b===btn;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if(animBgValue!=="none"){
+      if(ANIM_BG_COLORS[animBgValue]) $("bgAnimColor").value = ANIM_BG_COLORS[animBgValue];
+      if(num("mediaScale")>=95){
+        $("mediaScale").value = 84;
+        $("mediaScaleVal").textContent = "84%";
+      }
+      if(!playing) playAll();
+    }
+  });
+});
+/* split screen places */
+document.querySelectorAll("[data-split]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    splitMode = parseInt(btn.getAttribute("data-split"),10) || 1;
+    document.querySelectorAll("[data-split]").forEach(function(b){
+      var on = b===btn;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    syncMedia(true);
+    if(splitMode>1 && !playing) playAll();
+  });
+});
+$("splitSource").addEventListener("change", function(){ syncMedia(true); });
 document.querySelectorAll("#swatches .swatch").forEach(function(sw){
   sw.addEventListener("click", function(){
     $("logoLineColor").value = sw.getAttribute("data-color");
@@ -1048,7 +1227,7 @@ function orbitStroke(g, color, now, s, opts){
   ctx.shadowColor=color; ctx.shadowBlur=9*s;
   ctx.stroke();
   /* fading light trail behind the satellite dot */
-  var trail=Math.min(perim*0.34,200*s), steps=22, prev=geomPoint(g,head);
+  var trail=Math.min(perim*0.34,200*s), steps=14, prev=geomPoint(g,head);
   ctx.shadowBlur=0;
   for(var i=1;i<=steps;i++){
     var pt=geomPoint(g,head-trail*i/steps*(speed<0?-1:1));
@@ -1105,10 +1284,10 @@ function mediaDims(c){
   }
   return null;
 }
-function drawCover(el, iw, ih, x, y, w, h, zoom, panX){
+function drawCover(el, iw, ih, x, y, w, h, zoom, panX, panY){
   var scale = Math.max(w/iw, h/ih) * zoom;
   var dw = iw*scale, dh = ih*scale;
-  var dx = x + (w-dw)/2 + (panX||0), dy = y + (h-dh)/2;
+  var dx = x + (w-dw)/2 + (panX||0), dy = y + (h-dh)/2 + (panY||0);
   ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
   ctx.drawImage(el, dx, dy, dw, dh);
   ctx.restore();
@@ -1159,7 +1338,245 @@ function drawDemo(c, local, s){
     ctx.beginPath(); ctx.arc(px,py,(1.4+(i%3))*s*tw,0,Math.PI*2); ctx.fill();
   }
 }
-function drawClip(c, local, now, tr){
+
+/* ---------- animated backgrounds ----------
+   Shown behind/around the video when it is smaller than the frame.
+   Drawn on the same canvas, so they are in the exported video too. */
+function bgRnd(i, seed){
+  var x = Math.sin(i*127.1 + (seed||0)*311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+function drawAnimatedBg(now, s){
+  var W = canvas.width, H = canvas.height;
+  var kind = animBgValue;
+  var col = $("bgAnimColor").value;
+  var t = (now/1000) * (num("bgSpeed")/100);
+  /* dark base so the effect and the video stand out */
+  var base = ctx.createLinearGradient(0,0,0,H);
+  base.addColorStop(0, $("bgColor").value);
+  base.addColorStop(1, "#02040a");
+  ctx.fillStyle = base; ctx.fillRect(0,0,W,H);
+  var i, x, y, r, a;
+  ctx.save();
+  if(kind==="gradient"){
+    for(i=0;i<4;i++){
+      var gx = W*(0.5+0.42*Math.sin(t*0.35+i*1.7));
+      var gy = H*(0.5+0.42*Math.cos(t*0.28+i*2.3));
+      var hue = (t*22 + i*85) % 360;
+      var gg = ctx.createRadialGradient(gx,gy,0,gx,gy,Math.max(W,H)*0.62);
+      gg.addColorStop(0, "hsla("+hue+",85%,55%,0.55)");
+      gg.addColorStop(1, "hsla("+hue+",85%,55%,0)");
+      ctx.fillStyle = gg; ctx.fillRect(0,0,W,H);
+    }
+  } else if(kind==="mist"){
+    for(i=0;i<10;i++){
+      var mw = (150+bgRnd(i,1)*230)*s;
+      x = ((bgRnd(i,2)*(W+mw*2) + t*(14+bgRnd(i,3)*30)*s) % (W+mw*2)) - mw;
+      y = bgRnd(i,4)*H + Math.sin(t*0.4+i*1.9)*26*s;
+      var mg = ctx.createRadialGradient(x,y,0,x,y,mw);
+      mg.addColorStop(0, hexA(col,0.20));
+      mg.addColorStop(0.6, hexA(col,0.09));
+      mg.addColorStop(1, hexA(col,0));
+      ctx.fillStyle = mg;
+      ctx.beginPath(); ctx.ellipse(x,y,mw,mw*0.42,0,0,Math.PI*2); ctx.fill();
+    }
+  } else if(kind==="waves"){
+    ctx.lineCap = "round";
+    for(i=0;i<6;i++){
+      var yBase = H*(0.14+i*0.145);
+      ctx.beginPath();
+      for(x=0;x<=W;x+=14*s){
+        y = yBase + Math.sin(x/(150*s) + t*1.6 + i*1.15)*34*s
+                  + Math.sin(x/(64*s) - t*2.3 + i)*10*s;
+        if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle = hexA(col, 0.30 - i*0.03);
+      ctx.lineWidth = (15-i*1.6)*s;
+      ctx.shadowColor = col; ctx.shadowBlur = 0;
+      ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+  } else if(kind==="rays"){
+    var rcx = W/2, rcy = -H*0.12;
+    for(i=0;i<11;i++){
+      a = Math.PI*(0.12+0.76*(i/10)) + Math.sin(t*0.35+i)*0.045;
+      var len = H*1.35, spread = 0.055+0.03*Math.sin(t*0.7+i*2.1);
+      var rg = ctx.createLinearGradient(rcx,rcy,rcx+Math.cos(a)*len,rcy+Math.sin(a)*len);
+      rg.addColorStop(0, hexA(col,0.34));
+      rg.addColorStop(1, hexA(col,0));
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.moveTo(rcx,rcy);
+      ctx.lineTo(rcx+Math.cos(a-spread)*len, rcy+Math.sin(a-spread)*len);
+      ctx.lineTo(rcx+Math.cos(a+spread)*len, rcy+Math.sin(a+spread)*len);
+      ctx.closePath(); ctx.fill();
+    }
+    var glow = ctx.createRadialGradient(rcx,0,0,rcx,0,W*0.7);
+    glow.addColorStop(0, hexA(col,0.5)); glow.addColorStop(1, hexA(col,0));
+    ctx.fillStyle = glow; ctx.fillRect(0,0,W,H*0.6);
+  } else if(kind==="bokeh"){
+    for(i=0;i<24;i++){
+      r = (26+bgRnd(i,5)*86)*s;
+      x = bgRnd(i,6)*W + Math.sin(t*0.3+i*2.4)*36*s;
+      y = H - ((bgRnd(i,7)*(H+r*2) + t*(16+bgRnd(i,8)*26)*s) % (H+r*2)) + r;
+      var hue2 = (bgRnd(i,9)*70 - 35);
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.fillStyle = hexA(col, 0.10+bgRnd(i,10)*0.10);
+      ctx.fill();
+      ctx.strokeStyle = hexA(col,0.30); ctx.lineWidth = 1.6*s; ctx.stroke();
+    }
+  } else if(kind==="rain"){
+    ctx.lineCap = "round";
+    for(i=0;i<120;i++){
+      var speed = (520+bgRnd(i,11)*480)*s;
+      x = bgRnd(i,12)*(W+120*s) - 60*s;
+      y = ((bgRnd(i,13)*(H+160*s) + t*speed) % (H+160*s)) - 80*s;
+      var rl = (22+bgRnd(i,14)*30)*s;
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-rl*0.22,y+rl);
+      ctx.strokeStyle = hexA(col, 0.16+bgRnd(i,15)*0.30);
+      ctx.lineWidth = (1.1+bgRnd(i,16)*1.6)*s;
+      ctx.stroke();
+    }
+  } else if(kind==="sparkles"){
+    for(i=0;i<80;i++){
+      x = bgRnd(i,17)*W; y = bgRnd(i,18)*H;
+      var tw = 0.25+0.75*Math.abs(Math.sin(t*2.1+i*1.37));
+      r = (3+bgRnd(i,19)*9)*s*tw;
+      ctx.fillStyle = hexA(col, 0.85*tw);
+      ctx.shadowColor = col; ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.moveTo(x,y-r*1.9); ctx.quadraticCurveTo(x,y,x+r*1.9,y);
+      ctx.quadraticCurveTo(x,y,x,y+r*1.9); ctx.quadraticCurveTo(x,y,x-r*1.9,y);
+      ctx.quadraticCurveTo(x,y,x,y-r*1.9); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  } else {
+    /* rising / falling particle family: gold, embers, snow */
+    var count = kind==="snow" ? 120 : 95;
+    for(i=0;i<count;i++){
+      var fall = kind==="snow";
+      var spd = (fall ? 34+bgRnd(i,20)*58 : 42+bgRnd(i,20)*95)*s;
+      var prog = (bgRnd(i,21)*(H+60*s) + t*spd) % (H+60*s);
+      y = fall ? prog-30*s : H+30*s-prog;
+      x = bgRnd(i,22)*W + Math.sin(t*(fall?0.9:1.4)+i*1.71)*(fall?30:17)*s;
+      r = (fall ? 1.6+bgRnd(i,23)*3.4 : 1.8+bgRnd(i,23)*4.2)*s;
+      var flick = kind==="embers" ? 0.45+0.55*Math.abs(Math.sin(t*5+i*2.9))
+                                   : 0.4+0.6*Math.abs(Math.sin(t*1.8+i*1.31));
+      ctx.fillStyle = hexA(col, (fall?0.85:0.92)*flick);
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+      if(kind==="embers" && bgRnd(i,24)>0.72){
+        ctx.fillStyle = "rgba(255,255,255,"+(0.8*flick)+")";
+        ctx.beginPath(); ctx.arc(x,y,r*0.42,0,Math.PI*2); ctx.fill();
+      }
+    }
+    ctx.shadowBlur = 0;
+  }
+  ctx.restore();
+}
+/* Which background actually shows: animated choice wins; a video made
+   smaller than the frame always gets a background around it. */
+function effectiveBgMode(forceCover){
+  if(forceCover) return "cover";
+  if(animBgValue!=="none") return "anim";
+  /* Video size slider switches Fill -> Blur by itself when made smaller,
+     so size adjusting always shows; default stays fast full-frame. */
+  return $("bgMode").value;
+}
+
+/* ---------- clip shapes ----------
+   Each clip has its own shape, chosen next to its name in the timeline:
+   Full frame, Rounded card (like the screenshot), Circle, Square,
+   Diamond, Arch. The shape is a mask on the canvas, so it is in the
+   preview and in the exported video. */
+function shapePath(shape, x, y, w, h, s){
+  ctx.beginPath();
+  if(shape==="circle"){
+    ctx.ellipse(x+w/2, y+h/2, w/2, h/2, 0, 0, Math.PI*2);
+  } else if(shape==="diamond"){
+    ctx.moveTo(x+w/2, y); ctx.lineTo(x+w, y+h/2);
+    ctx.lineTo(x+w/2, y+h); ctx.lineTo(x, y+h/2); ctx.closePath();
+  } else if(shape==="arch"){
+    var r = w/2;
+    ctx.moveTo(x, y+h);
+    ctx.lineTo(x, y+r);
+    ctx.arc(x+r, y+r, r, Math.PI, 0);
+    ctx.lineTo(x+w, y+h);
+    ctx.closePath();
+  } else if(shape==="square"){
+    rr(x, y, w, h, 14*s);
+  } else { /* rounded card */
+    rr(x, y, w, h, 38*s);
+  }
+}
+function drawShapedClip(c, local, now, s){
+  var W=canvas.width, H=canvas.height, shape=c.shape;
+  var dims = mediaDims(c);
+  /* background around the shape */
+  if(animBgValue!=="none") drawAnimatedBg(now, s);
+  else if($("bgMode").value==="blur" && dims){
+    ctx.fillStyle="#000"; ctx.fillRect(0,0,W,H);
+    ctx.filter = filterStr(num("blurAmt")*s) + " brightness(0.82)";
+    drawCover(c.el, dims.w, dims.h, -40*s,-40*s, W+80*s, H+80*s, 1.05, 0);
+    ctx.filter = "none";
+  } else if($("bgMode").value==="color"){
+    ctx.fillStyle = $("bgColor").value; ctx.fillRect(0,0,W,H);
+  } else {
+    var bg = ctx.createRadialGradient(W/2,H*0.4,60*s,W/2,H*0.55,H*0.8);
+    bg.addColorStop(0,"#16233d"); bg.addColorStop(1,"#04060c");
+    ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+  }
+  /* shape size + position follow the Video size / position sliders */
+  var scalePct = num("mediaScale")/100, w, h;
+  if(shape==="circle" || shape==="square" || shape==="diamond"){
+    w = h = Math.min(W*scalePct, H*0.74);
+  } else {
+    w = W*scalePct;
+    h = Math.min(H*0.88, w*(H>=W ? 1.42 : 0.62));
+  }
+  var x = (W-w)*(num("mediaX")/100), y = (H-h)*(num("mediaY")/100);
+  /* soft shadow under the shape */
+  ctx.save();
+  ctx.shadowColor="rgba(0,0,0,.6)"; ctx.shadowBlur=36*s; ctx.shadowOffsetY=10*s;
+  shapePath(shape,x,y,w,h,s);
+  ctx.fillStyle="#000"; ctx.fill();
+  ctx.restore();
+  /* the video / photo / demo inside the shape */
+  ctx.save();
+  shapePath(shape,x,y,w,h,s); ctx.clip();
+  if(c.type==="demo"){
+    ctx.translate(x,y); ctx.scale(w/W, h/H);
+    ctx.filter = filterStr(0);
+    drawDemo(c, local*c.speed, s);
+    ctx.filter = "none";
+  } else if(dims){
+    var pp = c.duration ? clamp(local*c.speed/c.duration,0,1) : 0;
+    var zoom=1, panX=0, anim=$("photoAnim").value;
+    if(c.type==="image"){
+      if(anim==="zoomin") zoom=1+0.13*pp;
+      if(anim==="zoomout") zoom=1.13-0.13*pp;
+      if(anim==="pan"){ zoom=1.12; panX=(pp-0.5)*70*s; }
+    }
+    ctx.filter = filterStr(0);
+    drawCover(c.el, dims.w, dims.h, x, y, w, h, zoom, panX, 0);
+    ctx.filter = "none";
+    warmthOverlay(x,y,w,h);
+  } else {
+    ctx.fillStyle="#0b1220"; ctx.fillRect(x,y,w,h);
+    ctx.fillStyle="rgba(255,255,255,.75)";
+    ctx.font="700 "+(28*s*uiScale())+"px Manrope,sans-serif"; ctx.textAlign="center";
+    ctx.fillText("Loading clip…", x+w/2, y+h/2);
+  }
+  ctx.restore();
+  /* gold edge around the shape, like the screenshot card */
+  ctx.save();
+  shapePath(shape,x,y,w,h,s);
+  ctx.strokeStyle="rgba(245,197,66,.85)"; ctx.lineWidth=Math.max(1.6,2.6*s);
+  ctx.shadowColor="rgba(245,197,66,.55)"; ctx.shadowBlur=12*s;
+  ctx.stroke();
+  ctx.restore();
+}
+function drawClip(c, local, now, tr, opts){
   var W=canvas.width, H=canvas.height, s=W/720;
   ctx.save();
   if(tr){
@@ -1169,16 +1586,20 @@ function drawClip(c, local, now, tr){
       ctx.translate(W/2,H/2); ctx.scale(tr.scale,tr.scale); ctx.translate(-W/2,-H/2);
     }
   }
+  if(c.shape && c.shape!=="full"){
+    drawShapedClip(c, local, now, s);
+    ctx.restore(); return;
+  }
   if(c.type==="demo"){
-    var demoMode = $("bgMode").value;
+    var demoMode = effectiveBgMode(opts && opts.forceCover);
     if(demoMode==="cover"){
       ctx.filter = filterStr(0);
       drawDemo(c, local*c.speed, s);
       ctx.filter = "none";
       warmthOverlay(0,0,W,H);
     } else {
-      ctx.fillStyle = demoMode==="color" ? $("bgColor").value : "#000";
-      ctx.fillRect(0,0,W,H);
+      if(demoMode==="anim") drawAnimatedBg(now, s);
+      else { ctx.fillStyle = demoMode==="color" ? $("bgColor").value : "#000"; ctx.fillRect(0,0,W,H); }
       if(demoMode==="blur"){
         ctx.filter = filterStr(num("blurAmt")*s) + " brightness(0.82)";
         drawDemo(c, local*c.speed, s);
@@ -1187,7 +1608,7 @@ function drawClip(c, local, now, tr){
       var dScale = num("mediaScale")/100;
       var dmw = W*dScale, dmh = Math.min(H*0.86, dmw*H/W);
       if(dmh >= H*0.86) dmw = dmh*W/H;
-      var dRect = { x:(W-dmw)/2, y:(H-dmh)*(num("mediaY")/100), w:dmw, h:dmh };
+      var dRect = { x:(W-dmw)*(num("mediaX")/100), y:(H-dmh)*(num("mediaY")/100), w:dmw, h:dmh };
       ctx.save();
       ctx.shadowColor="rgba(0,0,0,.55)"; ctx.shadowBlur=34*s;
       ctx.fillStyle="#000"; rr(dRect.x,dRect.y,dRect.w,dRect.h,22*s); ctx.fill();
@@ -1203,9 +1624,9 @@ function drawClip(c, local, now, tr){
     ctx.restore(); return;
   }
   var dims = mediaDims(c);
-  var mode = $("bgMode").value;
-  ctx.fillStyle = mode==="color" ? $("bgColor").value : "#000";
-  ctx.fillRect(0,0,W,H);
+  var mode = effectiveBgMode(opts && opts.forceCover);
+  if(mode==="anim") drawAnimatedBg(now, s);
+  else { ctx.fillStyle = mode==="color" ? $("bgColor").value : "#000"; ctx.fillRect(0,0,W,H); }
   if(!dims){
     ctx.fillStyle="rgba(255,255,255,.75)";
     ctx.font="700 "+(30*s*uiScale())+"px Manrope,sans-serif"; ctx.textAlign="center";
@@ -1225,15 +1646,19 @@ function drawClip(c, local, now, tr){
     ctx.filter = "none";
   }
   var scalePct = num("mediaScale")/100;
-  var rect;
+  var rect, panY = 0;
   if(mode==="cover"){
     rect = {x:0,y:0,w:W,h:H};
-    zoom *= Math.max(1, scalePct);
+    zoom *= (opts && opts.forceCover) ? 1 : Math.max(1, scalePct);
+    if(!(opts && opts.forceCover)){
+      panX += (num("mediaX")-50)/50 * W*0.16;
+      panY = (num("mediaY")-42)/58 * H*0.14;
+    }
   } else {
     var mw = W*scalePct;
-    var mh = Math.min(H*0.86, mw*dims.h/dims.w);
-    if(mh >= H*0.86) mw = mh*dims.w/dims.h;
-    rect = { x:(W-mw)/2, y:(H-mh)*(num("mediaY")/100), w:mw, h:mh };
+    var mh = Math.min(H*0.92, mw*dims.h/dims.w);
+    if(mh >= H*0.92) mw = mh*dims.w/dims.h;
+    rect = { x:(W-mw)*(num("mediaX")/100), y:(H-mh)*(num("mediaY")/100), w:mw, h:mh };
     ctx.save();
     ctx.shadowColor="rgba(0,0,0,.55)"; ctx.shadowBlur=34*s;
     ctx.fillStyle="#000"; rr(rect.x,rect.y,rect.w,rect.h,22*s); ctx.fill();
@@ -1241,7 +1666,7 @@ function drawClip(c, local, now, tr){
     ctx.save(); rr(rect.x,rect.y,rect.w,rect.h,22*s); ctx.clip();
   }
   ctx.filter = filterStr(0);
-  drawCover(c.el, dims.w, dims.h, rect.x, rect.y, rect.w, rect.h, zoom, panX);
+  drawCover(c.el, dims.w, dims.h, rect.x, rect.y, rect.w, rect.h, zoom, panX, panY);
   ctx.filter = "none";
   warmthOverlay(rect.x,rect.y,rect.w,rect.h);
   if(mode!=="cover") ctx.restore();
@@ -1622,66 +2047,250 @@ function wrapLines(text,maxW){
   if(line) lines.push(line);
   return lines;
 }
+
+/* ---------- flying glass card ----------
+   A clear glass panel behind the headline + description (and a small
+   glass pill behind the details line) that gently floats with the
+   text. Tick / untick "Flying glass card" in Text & Icons. */
+function glassPanel(cx, cy, w, h, radius, now, s, phase){
+  var fly = isOn("flyText") ? flyOffset(now, 1.6, 7*uiScale()*s) : {x:0,y:0};
+  var sway = Math.sin(now/1400 + (phase||0)) * 0.006;
+  ctx.save();
+  ctx.translate(cx+fly.x, cy+fly.y);
+  ctx.rotate(sway);
+  ctx.shadowColor="rgba(0,0,0,.45)"; ctx.shadowBlur=30*s; ctx.shadowOffsetY=10*s;
+  rr(-w/2,-h/2,w,h,radius);
+  var g=ctx.createLinearGradient(-w/2,-h/2,w/2,h/2);
+  g.addColorStop(0,"rgba(255,255,255,0.20)");
+  g.addColorStop(0.45,"rgba(255,255,255,0.08)");
+  g.addColorStop(1,"rgba(160,210,255,0.12)");
+  ctx.fillStyle=g; ctx.fill();
+  ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+  rr(-w/2,-h/2,w,h,radius);
+  ctx.strokeStyle="rgba(245,197,66,0.75)"; ctx.lineWidth=Math.max(1.4,2.2*s);
+  ctx.shadowColor="rgba(245,197,66,.5)"; ctx.shadowBlur=10*s;
+  ctx.stroke();
+  ctx.shadowBlur=0;
+  /* glass shine across the top */
+  ctx.save();
+  rr(-w/2,-h/2,w,h,radius); ctx.clip();
+  var shine=ctx.createLinearGradient(0,-h/2,0,h*0.15);
+  shine.addColorStop(0,"rgba(255,255,255,0.22)");
+  shine.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=shine; ctx.fillRect(-w/2,-h/2,w,h*0.65);
+  ctx.restore();
+  ctx.restore();
+}
+function drawGlassCard(now,s,iconsTop){
+  if(!isOn("glassCard") || !isOn("showText")) return;
+  var ui=uiScale(), f=fontStyle();
+  var alpha=ease(clamp(overlayT()/0.9,0,1));
+  if(alpha<=0) return;
+  ctx.save(); ctx.globalAlpha=alpha;
+  var head=textAdjust.headline, desc=textAdjust.description, det=textAdjust.details;
+  var hasHead=!!$("headline").value.trim(), hasDesc=!!$("description").value.trim();
+  if(hasHead || hasDesc){
+    var top=1e9, bottom=-1e9, cxSum=0, n=0;
+    if(hasHead){
+      top=Math.min(top, DH*head.y/100 - head.size*ui*0.95);
+      bottom=Math.max(bottom, DH*head.y/100 + head.size*ui*0.95);
+      cxSum+=DW*head.x/100; n++;
+    }
+    if(hasDesc && Math.abs(desc.y-head.y) < 34){
+      top=Math.min(top, DH*desc.y/100 - desc.size*ui*1.05);
+      bottom=Math.max(bottom, DH*desc.y/100 + desc.size*ui*1.05);
+      cxSum+=DW*desc.x/100; n++;
+    }
+    var gw=628*ui*s, gh=Math.max(90*ui,(bottom-top)+44*ui)*s;
+    glassPanel((cxSum/n)*s, ((top+bottom)/2)*s, gw, gh, 30*s*ui, now, s, 0);
+  }
+  var detText=$("details").value.trim();
+  if(detText){
+    ctx.font=f.detail+" "+(det.size*ui*s)+"px "+f.family;
+    var tw=Math.min(640*s, ctx.measureText(detText).width);
+    var dcy=(DH*det.y/100)*s;
+    if(iconsTop) dcy=Math.min(dcy, iconsTop*s - det.size*ui*s*0.8);
+    glassPanel((DW*det.x/100)*s, dcy, tw+52*s*ui, det.size*ui*s*1.9, det.size*ui*s*0.95, now, s, 1.3);
+  }
+  ctx.restore();
+}
 function drawTextMain(now,s,iconsTop){
   textRects=[];
   if(!isOn("showText")) return;
   var W=canvas.width, H=canvas.height, ui=uiScale(), f=fontStyle();
   var fly=isOn("flyText") ? flyOffset(now, 1.6, 7*ui*s) : {x:0,y:0};
   var anim=$("textAnim").value;
-  var p=ease(clamp(overlayT()/0.9,0,1));
-  var alpha=p, dy=0, mul=1;
-  if(anim==="slide") dy=(1-p)*56*s*ui;
-  if(anim==="zoom") mul=0.7+0.3*p;
-  if(anim==="pop") mul=0.6+0.4*p+Math.sin(p*Math.PI)*0.09;
-  if(anim==="none"){ alpha=1; }
-  var headline=$("headline").value.trim();
-  if(anim==="type" && headline){
-    var chars=Math.floor(headline.length*clamp(overlayT()/1.4,0,1));
-    headline=headline.slice(0,chars);
-    alpha=1;
+  var tNow=now/1000;
+  function bounceEase(p){
+    if(p>=1) return 1;
+    var n1=7.5625, d1=2.75;
+    if(p<1/d1) return n1*p*p;
+    if(p<2/d1){ p-=1.5/d1; return n1*p*p+0.75; }
+    if(p<2.5/d1){ p-=2.25/d1; return n1*p*p+0.9375; }
+    p-=2.625/d1; return n1*p*p+0.984375;
   }
-  /* one adjustable line: own size, own x/y centre; kept inside the frame */
-  function block(key,text,weight,color,blockAlpha,extraDy,blockMul){
-    if(!text || blockAlpha<=0) return;
+  /* one adjustable line: own size, own x/y centre, own colour;
+     the chosen animation plays with a small delay per line */
+  function block(key,text,weight,color,delay){
+    if(!text) return;
+    var raw=clamp((overlayT()-delay)/0.9,0,1);
+    var p=ease(raw);
+    var alpha=p, dy=0, mul=1, rot=0, scaleX=1, blurPx=0;
+    var perLetter = (anim==="wave" || anim==="drop" || anim==="rainbow");
+    if(anim==="slide") dy=(1-p)*56*s*ui;
+    else if(anim==="zoom") mul=0.7+0.3*p;
+    else if(anim==="pop") mul=0.6+0.4*p+Math.sin(p*Math.PI)*0.09;
+    else if(anim==="bounce"){ dy=-(1-bounceEase(raw))*150*s*ui; alpha=clamp(raw*3,0,1); }
+    else if(anim==="spin"){ rot=(1-p)*-0.55; mul=0.55+0.45*p; }
+    else if(anim==="flip"){ scaleX=Math.max(0.02,Math.sin(p*Math.PI/2)); }
+    else if(anim==="blur"){ blurPx=(1-p)*20*s; mul=1.12-0.12*p; }
+    else if(anim==="swing"){ rot=Math.sin(tNow*2.2+delay*4)*0.045*p; }
+    else if(anim==="glow" || anim==="wave" || anim==="rainbow") alpha=p;
+    else if(anim==="drop") alpha=1;
+    else if(anim==="none" || anim==="type") alpha=1;
+    if(alpha<=0) return;
     var st=textAdjust[key];
-    var size=st.size*ui*s*(blockMul||1);
+    var size=st.size*ui*s*mul;
     var flyOff=(draggingText && draggingText.key===key) ? {x:0,y:0} : fly;
     ctx.save();
-    ctx.globalAlpha=blockAlpha; ctx.textAlign="center"; ctx.textBaseline="middle";
-    ctx.shadowColor="rgba(0,0,0,.78)"; ctx.shadowBlur=15*s; ctx.shadowOffsetY=3*s;
+    ctx.globalAlpha=alpha; ctx.textAlign="center"; ctx.textBaseline="middle";
+    if(anim==="glow"){
+      var pulse=0.5+0.5*Math.sin(tNow*3.4+delay*5);
+      ctx.shadowColor=color; ctx.shadowBlur=(16+30*pulse)*s; ctx.shadowOffsetY=0;
+    } else {
+      ctx.shadowColor="rgba(0,0,0,.78)"; ctx.shadowBlur=15*s; ctx.shadowOffsetY=3*s;
+    }
+    if(blurPx>0.3) ctx.filter="blur("+blurPx.toFixed(1)+"px)";
     ctx.fillStyle=color;
     ctx.font=weight+" "+size+"px "+f.family;
     var lines=wrapLines(text,640*s);
     var lineH=size*1.16, totalH=lines.length*lineH, maxW=0;
     lines.forEach(function(ln){ maxW=Math.max(maxW,ctx.measureText(ln).width); });
     var cx=(DW*st.x/100)*s+flyOff.x;
-    var cy=(DH*st.y/100)*s+flyOff.y+(extraDy||0);
+    var cy=(DH*st.y/100)*s+flyOff.y+dy;
     cx = maxW>=W-20*s ? W/2 : clamp(cx,maxW/2+10*s,W-maxW/2-10*s);
     cy = clamp(cy,totalH/2+8*s,Math.max(totalH/2+8*s,H-totalH/2-8*s));
     if(key==="details" && iconsTop) cy = Math.min(cy, iconsTop*s - totalH/2 - 8*s);
-    lines.forEach(function(ln,i){
-      ctx.fillText(ln,cx,cy-totalH/2+lineH*(i+0.5));
+    ctx.translate(cx,cy);
+    if(rot) ctx.rotate(rot);
+    if(scaleX!==1) ctx.scale(scaleX,1);
+    lines.forEach(function(ln,li){
+      var ly=-totalH/2+lineH*(li+0.5);
+      if(!perLetter){
+        ctx.fillText(ln,0,ly);
+        if(anim==="glow") ctx.fillText(ln,0,ly); /* second pass = stronger glow */
+        return;
+      }
+      /* letter by letter: wave / drop / rainbow */
+      var widths=[], totalW=0, i, ch;
+      for(i=0;i<ln.length;i++){ var wch=ctx.measureText(ln[i]).width; widths.push(wch); totalW+=wch; }
+      var lx=-totalW/2;
+      ctx.textAlign="left";
+      for(i=0;i<ln.length;i++){
+        ch=ln[i];
+        var lyOff=0, lAlpha=1;
+        if(anim==="wave") lyOff=Math.sin(tNow*4.2+i*0.55+delay*6)*size*0.14*p;
+        if(anim==="drop"){
+          var lp=clamp((overlayT()-delay-i*0.055)/0.55,0,1);
+          lyOff=-(1-bounceEase(lp))*size*1.5;
+          lAlpha=clamp(lp*3,0,1);
+        }
+        if(anim==="rainbow"){
+          ctx.fillStyle="hsl("+Math.round((tNow*90+i*26+delay*120)%360)+",92%,68%)";
+          lyOff=Math.sin(tNow*3+i*0.5)*size*0.05*p;
+        } else ctx.fillStyle=color;
+        if(lAlpha>0 && ch!==" "){
+          ctx.save(); ctx.globalAlpha=alpha*lAlpha;
+          ctx.fillText(ch,lx,ly+lyOff);
+          ctx.restore();
+        }
+        lx+=widths[i];
+      }
+      ctx.textAlign="center";
     });
+    ctx.restore();
     var rect={key:key,x:cx-maxW/2-14*s,y:cy-totalH/2-10*s,
               w:maxW+28*s,h:totalH+20*s};
     textRects.push(rect);
     /* selection box in the preview only — never in the exported video */
     if(key===selectedText && !exporting){
-      ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+      ctx.save();
       ctx.strokeStyle="#f5c542"; ctx.lineWidth=Math.max(1.5,2*s);
       ctx.setLineDash([9*s,7*s]);
       rr(rect.x,rect.y,rect.w,rect.h,10*s); ctx.stroke();
       ctx.setLineDash([]);
+      ctx.restore();
     }
-    ctx.restore();
   }
-  block("headline",headline,f.head,$("textColor").value,alpha,dy,mul);
-  block("description",$("description").value.trim(),f.body,"rgba(255,255,255,.94)",
-        ease(clamp((overlayT()-0.35)/0.7,0,1)),0,1);
-  block("details",$("details").value.trim(),f.detail,"#f5c542",
-        ease(clamp((overlayT()-0.6)/0.7,0,1)),0,1);
+  var headline=$("headline").value.trim();
+  if(anim==="type" && headline){
+    var chars=Math.floor(headline.length*clamp(overlayT()/1.4,0,1));
+    headline=headline.slice(0,chars);
+  }
+  block("headline",headline,f.head,$("textColor").value,0);
+  block("description",$("description").value.trim(),f.body,$("descColor").value,0.35);
+  block("details",$("details").value.trim(),f.detail,$("detailsColor").value,0.6);
 }
 
+/* ---------- split screen: video in 2, 3 or 4 places ----------
+   Each place gets a different angle (mirror / zoom / tilt) and a
+   different colour effect, unless Plain is chosen. */
+function splitRects(W,H){
+  var portrait = H >= W;
+  if(splitMode===2)
+    return portrait ? [{x:0,y:0,w:W,h:H/2},{x:0,y:H/2,w:W,h:H/2}]
+                    : [{x:0,y:0,w:W/2,h:H},{x:W/2,y:0,w:W/2,h:H}];
+  if(splitMode===3)
+    return portrait ? [{x:0,y:0,w:W,h:H/2},{x:0,y:H/2,w:W/2,h:H/2},{x:W/2,y:H/2,w:W/2,h:H/2}]
+                    : [{x:0,y:0,w:W/2,h:H},{x:W/2,y:0,w:W/2,h:H/2},{x:W/2,y:H/2,w:W/2,h:H/2}];
+  return [{x:0,y:0,w:W/2,h:H/2},{x:W/2,y:0,w:W/2,h:H/2},
+          {x:0,y:H/2,w:W/2,h:H/2},{x:W/2,y:H/2,w:W/2,h:H/2}];
+}
+function drawSplit(cur, now){
+  var W=canvas.width, H=canvas.height, s=W/720;
+  var rects = splitRects(W,H);
+  var fx = $("splitEffect").value;
+  var angles = fx==="both" || fx==="angles";
+  var effects = fx==="both" || fx==="effects";
+  var tints = [null,"rgba(56,150,248,0.20)","rgba(245,197,66,0.18)","rgba(217,70,180,0.20)"];
+  rects.forEach(function(rect, i){
+    var c = cur.clip, local = cur.local;
+    if($("splitSource").value==="different"){
+      c = clips[(cur.index+i)%clips.length];
+      local = (c===cur.clip) ? cur.local : (cur.local % Math.max(0.1,c.duration));
+    }
+    ctx.save();
+    ctx.beginPath(); ctx.rect(rect.x,rect.y,rect.w,rect.h); ctx.clip();
+    ctx.translate(rect.x,rect.y);
+    ctx.scale(rect.w/W, rect.h/H);
+    if(angles && i>0){
+      ctx.translate(W/2,H/2);
+      if(i===1) ctx.scale(-1.12,1.12);              /* mirrored angle */
+      if(i===2) ctx.scale(1.38,1.38);               /* close-up angle */
+      if(i===3){ ctx.rotate(-0.055); ctx.scale(1.22,1.22); } /* tilted angle */
+      ctx.translate(-W/2,-H/2);
+      if(i===2) ctx.translate(-W*0.10,-H*0.06);     /* off-centre crop */
+    }
+    drawClip(c, local, now, null, {forceCover:true});
+    if(effects && tints[i]){
+      ctx.globalCompositeOperation = "overlay";
+      ctx.fillStyle = tints[i];
+      ctx.fillRect(-W*0.3,-H*0.3,W*1.6,H*1.6);
+      ctx.globalCompositeOperation = "source-over";
+    }
+    ctx.restore();
+  });
+  /* gold divider lines between the places */
+  ctx.save();
+  ctx.strokeStyle = "rgba(245,197,66,0.9)";
+  ctx.lineWidth = Math.max(2,3*s);
+  ctx.shadowColor = "rgba(245,197,66,0.8)"; ctx.shadowBlur = 8*s;
+  rects.forEach(function(rect){
+    ctx.strokeRect(rect.x+ctx.lineWidth/2, rect.y+ctx.lineWidth/2,
+                   rect.w-ctx.lineWidth, rect.h-ctx.lineWidth);
+  });
+  ctx.restore();
+}
 /* ---------- main draw + loop ---------- */
 function draw(now){
   var W=canvas.width,H=canvas.height,s=W/720;
@@ -1689,7 +2298,9 @@ function draw(now){
   {
     var cur=currentClipAt(Math.min(playhead,Math.max(0,clipsDur()-0.001)));
     var trans=$("transition").value;
-    if(cur && cur.index>0 && cur.local<0.5 && trans!=="none"){
+    if(cur && splitMode>1){
+      drawSplit(cur, now);
+    } else if(cur && cur.index>0 && cur.local<0.5 && trans!=="none"){
       var prev=clips[cur.index-1], p=cur.local/0.5;
       drawClip(prev,Math.max(0,prev.duration-(0.5-cur.local)),now,null);
       var tr={alpha:1,dx:0,scale:1};
@@ -1707,13 +2318,12 @@ function draw(now){
       ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
     }
     var iconsTop=drawIconsMain(now,s);
+    drawGlassCard(now,s,iconsTop);
     drawTextMain(now,s,iconsTop);
     drawLogoMain(now,s);
   }
-  /* progress bar */
-  var total=totalDur();
-  ctx.fillStyle="rgba(255,255,255,.22)"; ctx.fillRect(0,H-7*s,W,7*s);
-  ctx.fillStyle="#f5c542"; ctx.fillRect(0,H-7*s,W*clamp(playhead/total,0,1),7*s);
+  /* No running/progress bar on the video — time shows only in the
+     editor controls under the preview, never in the exported video. */
 }
 function tick(ts){
   var dt=lastTs?Math.min(0.34,(ts-lastTs)/1000):0;
