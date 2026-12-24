@@ -1,0 +1,1885 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>GEMZ Gem Promotion Video Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Poppins:wght@600;700;800&family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@600;700;800;900&family=Oswald:wght@500;600;700&family=Bebas+Neue&family=Archivo:wght@700;800;900&family=Playfair+Display:wght@600;700&family=Cinzel:wght@600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f6; --panel:#ffffff; --panel2:#f4f6fa; --ink:#141a26; --muted:#5b6577;
+    --line:#dde3ec; --gold:#b8860b; --gold2:#f5c542; --blue:#0284c7; --accent:#b8860b;
+    --stage:#05070d; --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0b0e14; --panel:#151a24; --panel2:#1b212e; --ink:#eef2f8; --muted:#9aa6ba;
+      --line:#262f40; --gold:#f5c542; --blue:#38bdf8; --accent:#f5c542; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button,select,input{font:inherit;color:inherit}
+  button{min-height:40px;cursor:pointer}
+  .wrap{max-width:1280px;margin:0 auto;padding:14px 14px 28px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,430px);gap:18px;align-items:start}
+  .layout>.panelCard{order:1}   /* editing — left side */
+  .layout>.previewCol{order:2}  /* preview — right side */
+  @media (max-width:860px){ .layout{grid-template-columns:1fr}
+    .layout>.previewCol{order:1} .layout>.panelCard{order:2} }
+
+  /* Preview column */
+  .previewCol{position:sticky;top:10px}
+  @media (max-width:860px){ .previewCol{position:static} }
+  .stageBox{background:var(--stage);border-radius:22px;padding:12px;display:flex;justify-content:center;
+    box-shadow:0 18px 44px rgba(0,0,0,.35)}
+  canvas#stage{width:min(100%,380px);aspect-ratio:9/16;max-height:78vh;object-fit:contain;height:auto;border-radius:14px;background:#000;display:block;touch-action:none}
+  .transport{display:flex;align-items:center;gap:10px;margin-top:12px}
+  .roundBtn{width:48px;height:48px;min-height:48px;border-radius:50%;border:1px solid var(--line);
+    background:var(--panel);font-size:19px;display:grid;place-items:center;flex:none}
+  .roundBtn.main{background:linear-gradient(135deg,var(--gold2),#d99a16);color:#1a1200;border:none;font-size:21px}
+  #timeLabel{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+  input[type=range]{accent-color:var(--gold);min-height:36px;flex:1;width:100%}
+  .hint{color:var(--muted);font-size:13px;margin:8px 2px 0;line-height:1.45}
+
+  /* Timeline */
+  .timelineCard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-top:14px}
+  .rowBetween{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .cardTitle{font-weight:800;font-size:15px}
+  .btn{border:1px solid var(--line);background:var(--panel2);border-radius:11px;padding:8px 14px;font-weight:700;font-size:14px}
+  .btn.gold{background:linear-gradient(135deg,var(--gold2),#d99a16);color:#1a1200;border:none}
+  .btn.blue{background:linear-gradient(135deg,#38bdf8,#0369a1);color:#fff;border:none}
+  .btn.danger{color:#dc2626}
+  .btn:disabled{opacity:.45;cursor:default}
+  #timeline{position:relative;display:flex;gap:6px;margin-top:12px;min-height:58px}
+  .clip{position:relative;border-radius:11px;padding:8px 9px;min-width:64px;overflow:hidden;cursor:pointer;
+    background:linear-gradient(150deg,#1e293b,#0f172a);color:#e2e8f0;border:2px solid transparent;text-align:left}
+  .clip.video{background:linear-gradient(150deg,#7c2d12,#431407)}
+  .clip.image{background:linear-gradient(150deg,#14532d,#052e16)}
+  .clip.sel{border-color:var(--gold2)}
+  .clip .nm{display:block;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .clip .du{display:block;font-size:11px;opacity:.8;margin-top:2px}
+  #playheadLine{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--gold2);border-radius:2px;pointer-events:none;box-shadow:0 0 8px rgba(245,197,66,.8)}
+  .clipTools{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+  .toolRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .toolRow .btn{flex:1;min-width:88px}
+
+  /* Panel / tabs */
+  .panelCard{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-bottom:1px solid var(--line);background:var(--panel2)}
+  .tab{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;min-height:40px}
+  .tab.on{background:linear-gradient(135deg,var(--gold2),#d99a16);color:#1a1200;border-color:transparent}
+  .tabPage{padding:16px;display:none}
+  .tabPage.on{display:block}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .field input[type=text],.field input[type=url],.field input[type=tel],.field textarea,.field select{
+    width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:11px;padding:10px 12px;min-height:44px}
+  .field textarea{min-height:74px;resize:vertical}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:560px){ .grid2{grid-template-columns:1fr} }
+  .sliderRow{display:grid;grid-template-columns:128px 1fr 46px;align-items:center;gap:10px;margin-bottom:6px}
+  .sliderRow label{font-size:13.5px;font-weight:700}
+  .sliderRow output{font-size:13px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+  @media (max-width:460px){ .sliderRow{grid-template-columns:104px 1fr 42px} }
+  .toggleRow{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+  .toggle{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;gap:8px}
+  .toggle .dot{width:11px;height:11px;border-radius:50%;background:#94a3b8;flex:none}
+  .toggle[aria-pressed="true"]{border-color:var(--gold2)}
+  .toggle[aria-pressed="true"] .dot{background:var(--gold2);box-shadow:0 0 7px rgba(245,197,66,.9)}
+  .fieldHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+  .fieldHead label{margin-bottom:0}
+  .toggle.mini{padding:4px 10px 4px 6px;min-height:34px;font-size:12.5px;gap:7px;flex:none}
+  .toggle.mini .tick{width:19px;height:19px;border-radius:6px;border:1.5px solid var(--muted);
+    display:grid;place-items:center;font-size:13px;font-weight:900;line-height:1;color:transparent;background:transparent}
+  .toggle.mini[aria-pressed="true"] .tick{background:linear-gradient(135deg,var(--gold2),#d99a16);
+    border-color:transparent;color:#1a1200}
+  .field.off input{opacity:.45}
+  .textGroup{padding:10px 12px 2px;border-radius:12px;margin-bottom:10px;border:1px solid transparent}
+  .textGroup.sel{background:var(--panel2);border-color:var(--gold2)}
+  .textGroup .groupTitle{font-size:13.5px;font-weight:800;margin-bottom:8px}
+  .selBtn.on{background:linear-gradient(135deg,var(--gold2),#d99a16);color:#1a1200;border-color:transparent}
+  .logoPosRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+  .logoPosBtn{border:1px solid var(--line);background:var(--panel2);border-radius:12px;
+    padding:12px 6px;font-weight:800;font-size:15px;min-height:52px}
+  .logoPosBtn small{display:block;font-weight:600;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .logoPosBtn.on{background:linear-gradient(135deg,var(--gold2),#d99a16);color:#1a1200;border-color:transparent}
+  .logoPosBtn.on small{color:rgba(26,18,0,.72)}
+  .fontGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+  @media (max-width:460px){ .fontGrid{grid-template-columns:1fr} }
+  .fontBtn{border:1px solid var(--line);background:var(--panel2);border-radius:12px;
+    padding:10px 12px;text-align:left;min-height:64px;width:100%}
+  .fontBtn .fontSample{display:block;font-size:21px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fontBtn .fontName{display:block;font-family:Manrope,sans-serif;font-size:12px;font-weight:700;color:var(--muted);margin-top:3px}
+  .fontBtn.on{border:2px solid var(--gold2);background:var(--panel);box-shadow:0 0 0 2px rgba(245,197,66,.35)}
+  .fontBtn.on .fontName{color:var(--gold)}
+  #fontNow{font-weight:800;color:var(--gold);font-size:14px;margin:2px 0 16px}
+  .swatches{display:flex;gap:9px;flex-wrap:wrap;margin:6px 0 14px}
+  .swatch{width:40px;height:40px;min-height:40px;border-radius:50%;border:2px solid var(--line);padding:0}
+  .colorRow{display:flex;gap:12px;flex-wrap:wrap}
+  .colorRow .field{flex:1;min-width:140px}
+  input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);padding:4px;cursor:pointer}
+  .note{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.55;color:var(--muted);margin:12px 0}
+  .note b{color:var(--ink)}
+  .progressWrap{height:12px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:12px 0;display:none}
+  #exportBar{height:100%;width:0%;background:linear-gradient(90deg,var(--gold2),#38bdf8);transition:width .2s}
+  #downloadWrap a{display:inline-block;margin-top:6px;background:linear-gradient(135deg,#38bdf8,#0369a1);color:#fff;
+    text-decoration:none;font-weight:800;padding:13px 20px;border-radius:12px}
+  .status{font-size:13.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+  h2.sec{font-size:16px;margin:2px 0 12px}
+  .fileBtn{display:inline-flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="layout">
+    <!-- Preview -->
+    <div class="previewCol">
+      <div class="stageBox"><canvas id="stage" width="720" height="1280" aria-label="Reel preview"></canvas></div>
+      <div class="transport">
+        <button class="roundBtn" id="btnRestart" aria-label="Restart">↺</button>
+        <button class="roundBtn main" id="btnPlay" aria-label="Play or pause">▶</button>
+        <span id="timeLabel">0:00.0 / 0:08.0</span>
+        <input type="range" id="seek" min="0" max="8" step="0.01" value="0" aria-label="Seek">
+      </div>
+      <p class="hint"><b>Drag the headline, description or details line</b> on the preview to move it. Tap an icon and it opens the link. The video keeps playing and loops back to the start — there is no end screen.</p>
+
+      <div class="timelineCard">
+        <div class="rowBetween">
+          <span class="cardTitle">Timeline — join up to 5 clips · <span id="timelineSizeLabel">720 × 1280 px</span></span>
+          <span>
+            <button class="btn gold fileBtn" id="btnAddMedia">＋ Add video / photo</button>
+            <button class="btn" id="btnAddDemo">＋ Demo scene</button>
+          </span>
+        </div>
+        <input type="file" id="fileMedia" accept="video/*,image/*" multiple hidden>
+        <div id="timeline"><div id="playheadLine"></div></div>
+        <p class="hint" id="clipLimitNote">Add up to <b>5 videos or photos</b> — they join together in order into one Reel. Tap a clip to select it, drag or use Move to change order. Your first upload replaces the demo scenes.</p>
+        <div class="clipTools">
+          <div class="cardTitle" id="clipName">Selected clip</div>
+          <div class="sliderRow"><label for="clipDur">Clip length</label>
+            <input type="range" id="clipDur" min="1" max="20" step="0.1" value="4"><output id="clipDurVal">4.0s</output></div>
+          <div class="sliderRow" id="trimRow"><label for="trimStart">Trim start</label>
+            <input type="range" id="trimStart" min="0" max="10" step="0.1" value="0"><output id="trimVal">0.0s</output></div>
+          <div class="sliderRow"><label for="clipSpeed">Speed</label>
+            <select id="clipSpeed" style="min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:6px 10px">
+              <option value="0.5">0.5× slow</option><option value="0.75">0.75×</option>
+              <option value="1" selected>1× normal</option><option value="1.5">1.5×</option><option value="2">2× fast</option>
+            </select><output></output></div>
+          <div class="toolRow">
+            <button class="btn" id="btnLeft">◀ Move</button>
+            <button class="btn" id="btnRight">Move ▶</button>
+            <button class="btn" id="btnSplit">✂ Split at playhead</button>
+            <button class="btn" id="btnDup">Duplicate</button>
+            <button class="btn danger" id="btnDel">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="panelCard">
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-tab="text">Text &amp; Icons</button>
+        <button class="tab" data-tab="logo">Logo &amp; Lines</button>
+        <button class="tab" data-tab="adjust">Adjust &amp; Blur</button>
+        <button class="tab" data-tab="voice">Voice &amp; Music</button>
+        <button class="tab" data-tab="export">Export</button>
+      </div>
+
+      <!-- TEXT -->
+      <section class="tabPage on" id="page-text">
+        <h2 class="sec">Video size</h2>
+        <div class="field"><label for="videoSize">Social media size (width × height)</label>
+          <select id="videoSize">
+            <option value="720x1280" selected>720 × 1280 px — Reels / TikTok 9:16, smaller file</option>
+            <option value="1080x1920">1080 × 1920 px — Reels / TikTok / Shorts 9:16, best quality</option>
+            <option value="1080x1350">1080 × 1350 px — Instagram Portrait 4:5</option>
+            <option value="1080x1080">1080 × 1080 px — Square Post 1:1</option>
+            <option value="1920x1080">1920 × 1080 px — YouTube / Landscape 16:9, best quality</option>
+            <option value="1280x720">1280 × 720 px — Landscape 16:9, smaller file</option>
+            <option value="1200x675">1200 × 675 px — Facebook / X Landscape</option>
+          </select></div>
+        <p class="hint" style="margin:-6px 0 16px">Preview and downloaded video follow this size.</p>
+        <h2 class="sec">Gem promotion wording</h2>
+        <p class="hint" style="margin:0 0 10px">This editor is for <b>gem promotion videos</b>. Tap a gem and the headline, description, details and voice words fill in — then edit them as you like.</p>
+        <div class="toolRow" style="margin:0 0 18px">
+          <button class="btn gemPreset" data-preset="sapphire">Ceylon Sapphire</button>
+          <button class="btn gemPreset" data-preset="ruby">Ruby</button>
+          <button class="btn gemPreset" data-preset="emerald">Emerald</button>
+          <button class="btn gemPreset" data-preset="jewellery">Fine Jewellery</button>
+        </div>
+        <h2 class="sec">Headline, description &amp; details</h2>
+        <div class="field"><label for="headline">Headline</label>
+          <input type="text" id="headline" value="Shine with GEMZ"></div>
+        <div class="field"><label for="description">Description</label>
+          <input type="text" id="description" value="Natural Ceylon gemstones • Fine jewellery"></div>
+        <div class="field"><label for="details">Details line (phone, city…)</label>
+          <input type="text" id="details" value="Sri Lanka • Bangkok • Worldwide delivery"></div>
+        <div class="grid2">
+          <div class="field"><label for="textAnim">Text animation</label>
+            <select id="textAnim">
+              <option value="fade">Fade in</option><option value="slide" selected>Slide up</option>
+              <option value="zoom">Zoom in</option><option value="pop">Pop</option>
+              <option value="type">Typewriter</option><option value="none">None</option>
+            </select></div>
+          <div class="field"><label for="textFont">Font style — modern fonts</label>
+            <select id="textFont">
+              <option value="manrope" style="font-family:Manrope,sans-serif">Manrope — Modern Clean</option>
+              <option value="poppins" style="font-family:Poppins,sans-serif">Poppins — Modern Round</option>
+              <option value="montserrat" style="font-family:Montserrat,sans-serif">Montserrat — Modern Geometric</option>
+              <option value="jakarta" style="font-family:'Plus Jakarta Sans',sans-serif">Plus Jakarta — Modern Soft</option>
+              <option value="dmsans" style="font-family:'DM Sans',sans-serif">DM Sans — Modern Simple</option>
+              <option value="oswald" style="font-family:Oswald,sans-serif">Oswald — Tall Strong</option>
+              <option value="bebas" style="font-family:'Bebas Neue',sans-serif">Bebas Neue — Tall Poster</option>
+              <option value="archivo" style="font-family:Archivo,sans-serif">Archivo — Heavy Bold</option>
+              <option value="playfair" selected style="font-family:'Playfair Display',sans-serif">Playfair — Elegant Serif (gem luxury)</option>
+              <option value="cinzel" style="font-family:Cinzel,sans-serif">Cinzel — Luxury Serif</option>
+              <option value="dancing" style="font-family:'Dancing Script',sans-serif">Dancing Script — Handwritten</option>
+            </select></div>
+          <div class="field"><label for="transition">Clip transition</label>
+            <select id="transition">
+              <option value="fade" selected>Fade</option><option value="slide">Slide</option>
+              <option value="zoom">Zoom</option><option value="none">None (cut)</option>
+            </select></div>
+          <div class="field"><label for="photoAnim">Photo animation</label>
+            <select id="photoAnim">
+              <option value="zoomin" selected>Slow zoom in</option><option value="zoomout">Slow zoom out</option>
+              <option value="pan">Pan across</option><option value="none">None</option>
+            </select></div>
+        </div>
+        <div class="field" style="margin:2px 0 8px"><label>Font styles — tap one, the preview words change at once</label></div>
+        <div class="fontGrid" id="fontGrid" role="group" aria-label="Font styles">
+          <button class="fontBtn" data-font="manrope" aria-pressed="false"><span class="fontSample" style="font-family:Manrope,sans-serif;font-weight:800">Shine with GEMZ</span><span class="fontName">Manrope — Modern Clean</span></button>
+          <button class="fontBtn" data-font="poppins" aria-pressed="false"><span class="fontSample" style="font-family:Poppins,sans-serif;font-weight:700">Shine with GEMZ</span><span class="fontName">Poppins — Modern Round</span></button>
+          <button class="fontBtn" data-font="montserrat" aria-pressed="false"><span class="fontSample" style="font-family:Montserrat,sans-serif;font-weight:800">Shine with GEMZ</span><span class="fontName">Montserrat — Modern Geometric</span></button>
+          <button class="fontBtn" data-font="jakarta" aria-pressed="false"><span class="fontSample" style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800">Shine with GEMZ</span><span class="fontName">Plus Jakarta — Modern Soft</span></button>
+          <button class="fontBtn" data-font="dmsans" aria-pressed="false"><span class="fontSample" style="font-family:'DM Sans',sans-serif;font-weight:900">Shine with GEMZ</span><span class="fontName">DM Sans — Modern Simple</span></button>
+          <button class="fontBtn" data-font="oswald" aria-pressed="false"><span class="fontSample" style="font-family:Oswald,sans-serif;font-weight:600">Shine with GEMZ</span><span class="fontName">Oswald — Tall Strong</span></button>
+          <button class="fontBtn" data-font="bebas" aria-pressed="false"><span class="fontSample" style="font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:25px">Shine with GEMZ</span><span class="fontName">Bebas Neue — Tall Poster</span></button>
+          <button class="fontBtn" data-font="archivo" aria-pressed="false"><span class="fontSample" style="font-family:Archivo,sans-serif;font-weight:900">Shine with GEMZ</span><span class="fontName">Archivo — Heavy Bold</span></button>
+          <button class="fontBtn" data-font="playfair" aria-pressed="false"><span class="fontSample" style="font-family:'Playfair Display',serif;font-weight:700">Shine with GEMZ</span><span class="fontName">Playfair — Elegant Serif (gem luxury)</span></button>
+          <button class="fontBtn" data-font="cinzel" aria-pressed="false"><span class="fontSample" style="font-family:Cinzel,serif;font-weight:700">Shine with GEMZ</span><span class="fontName">Cinzel — Luxury Serif</span></button>
+          <button class="fontBtn" data-font="dancing" aria-pressed="false"><span class="fontSample" style="font-family:'Dancing Script',cursive;font-weight:700;font-size:26px">Shine with GEMZ</span><span class="fontName">Dancing Script — Handwritten</span></button>
+        </div>
+        <p id="fontNow" role="status">Now using: Playfair — look at the headline on the preview.</p>
+        <h2 class="sec" style="margin-top:20px">Text position &amp; size — adjustable</h2>
+        <p class="hint" style="margin:0 0 12px">Each line adjusts on its own. <b>Drag the words on the preview</b> to move them, or use the sliders — size, up/down and left/right. The gold dashed box shows the selected line (it is not in the downloaded video).</p>
+        <div class="toggleRow" style="margin-bottom:10px">
+          <button class="toggle selBtn on" data-select-text="headline" aria-pressed="true">Headline</button>
+          <button class="toggle selBtn" data-select-text="description" aria-pressed="false">Description</button>
+          <button class="toggle selBtn" data-select-text="details" aria-pressed="false">Details line</button>
+        </div>
+        <div class="textGroup sel" data-group="headline">
+          <div class="groupTitle">Headline</div>
+          <div class="sliderRow"><label for="headlineSize">Text size</label>
+            <input type="range" id="headlineSize" data-text="headline" data-prop="size" min="24" max="120" step="1" value="58" aria-label="Headline text size"><output id="headlineSizeVal">58</output></div>
+          <div class="sliderRow"><label for="headlineY">Up / Down</label>
+            <input type="range" id="headlineY" data-text="headline" data-prop="y" min="5" max="95" step="1" value="57" aria-label="Headline position up or down"><output id="headlineYVal">57%</output></div>
+          <div class="sliderRow"><label for="headlineX">Left / Right</label>
+            <input type="range" id="headlineX" data-text="headline" data-prop="x" min="5" max="95" step="1" value="50" aria-label="Headline position left or right"><output id="headlineXVal">50%</output></div>
+        </div>
+        <div class="textGroup" data-group="description">
+          <div class="groupTitle">Description</div>
+          <div class="sliderRow"><label for="descriptionSize">Text size</label>
+            <input type="range" id="descriptionSize" data-text="description" data-prop="size" min="14" max="72" step="1" value="31" aria-label="Description text size"><output id="descriptionSizeVal">31</output></div>
+          <div class="sliderRow"><label for="descriptionY">Up / Down</label>
+            <input type="range" id="descriptionY" data-text="description" data-prop="y" min="5" max="95" step="1" value="67" aria-label="Description position up or down"><output id="descriptionYVal">67%</output></div>
+          <div class="sliderRow"><label for="descriptionX">Left / Right</label>
+            <input type="range" id="descriptionX" data-text="description" data-prop="x" min="5" max="95" step="1" value="50" aria-label="Description position left or right"><output id="descriptionXVal">50%</output></div>
+        </div>
+        <div class="textGroup" data-group="details">
+          <div class="groupTitle">Details line</div>
+          <div class="sliderRow"><label for="detailsSize">Text size</label>
+            <input type="range" id="detailsSize" data-text="details" data-prop="size" min="12" max="64" step="1" value="27" aria-label="Details line text size"><output id="detailsSizeVal">27</output></div>
+          <div class="sliderRow"><label for="detailsY">Up / Down</label>
+            <input type="range" id="detailsY" data-text="details" data-prop="y" min="5" max="95" step="1" value="88" aria-label="Details line position up or down"><output id="detailsYVal">88%</output></div>
+          <div class="sliderRow"><label for="detailsX">Left / Right</label>
+            <input type="range" id="detailsX" data-text="details" data-prop="x" min="5" max="95" step="1" value="50" aria-label="Details line position left or right"><output id="detailsXVal">50%</output></div>
+        </div>
+        <div class="field" style="margin-bottom:4px"><label>Move all text together</label></div>
+        <div class="toolRow" style="margin:0 0 14px">
+          <button class="btn" data-text-pos="top">↑ Top</button>
+          <button class="btn" data-text-pos="middle">Middle</button>
+          <button class="btn" data-text-pos="bottom">↓ Bottom</button>
+          <button class="btn" data-text-pos="reset">Reset size &amp; position</button>
+        </div>
+        <div class="colorRow"><div class="field"><label for="textColor">Headline colour</label>
+          <input type="color" id="textColor" value="#ffffff"></div></div>
+        <div class="toggleRow">
+          <button class="toggle" id="showText" aria-pressed="true"><span class="dot"></span>Show text</button>
+          <button class="toggle" id="flyText" aria-pressed="true"><span class="dot"></span>Flying text</button>
+        </div>
+
+        <h2 class="sec" style="margin-top:20px">Icon links</h2>
+        <p class="hint" style="margin:0 0 12px"><b>Tick “Show icon”</b> to add that icon to the video, <b>untick</b> to hide it. Empty fields make no icon. On the video these show as icons only, with no wording.</p>
+        <div class="grid2">
+          <div class="field"><div class="fieldHead"><label for="website">Website link</label><button class="toggle mini iconTick" id="showWebsite" aria-pressed="true" aria-label="Show website icon on video"><span class="tick">✓</span>Show icon</button></div>
+            <input type="text" id="website" value="https://www.gemz.lk"></div>
+          <div class="field"><div class="fieldHead"><label for="whatsapp">WhatsApp number</label><button class="toggle mini iconTick" id="showWhatsapp" aria-pressed="true" aria-label="Show WhatsApp icon on video"><span class="tick">✓</span>Show icon</button></div>
+            <input type="text" id="whatsapp" value="+94 777 880 220"></div>
+          <div class="field"><div class="fieldHead"><label for="phone">Call number</label><button class="toggle mini iconTick" id="showCall" aria-pressed="true" aria-label="Show call icon on video"><span class="tick">✓</span>Show icon</button></div>
+            <input type="text" id="phone" value="+94 712 880 220"></div>
+          <div class="field"><div class="fieldHead"><label for="email">Email address</label><button class="toggle mini iconTick" id="showEmail" aria-pressed="true" aria-label="Show email icon on video"><span class="tick">✓</span>Show icon</button></div>
+            <input type="text" id="email" value="info@gemz.lk"></div>
+          <div class="field"><div class="fieldHead"><label for="facebook">Facebook link</label><button class="toggle mini iconTick" id="showFacebook" aria-pressed="true" aria-label="Show Facebook icon on video"><span class="tick">✓</span>Show icon</button></div>
+            <input type="text" id="facebook" value="https://www.facebook.com/profile.php?id=61598058475300"></div>
+          <div class="field"><div class="fieldHead"><label for="instagram">Instagram link</label><button class="toggle mini iconTick" id="showInstagram" aria-pressed="true" aria-label="Show Instagram icon on video"><span class="tick">✓</span>Show icon</button></div>
+            <input type="text" id="instagram" value="https://www.instagram.com/gemz.lk"></div>
+          <div class="field"><div class="fieldHead"><label for="youtube">YouTube link</label><button class="toggle mini iconTick" id="showYoutube" aria-pressed="true" aria-label="Show YouTube icon on video"><span class="tick">✓</span>Show icon</button></div>
+            <input type="text" id="youtube" value=""></div>
+          <div class="field"><div class="fieldHead"><label for="tiktok">TikTok link</label><button class="toggle mini iconTick" id="showTiktok" aria-pressed="true" aria-label="Show TikTok icon on video"><span class="tick">✓</span>Show icon</button></div>
+            <input type="text" id="tiktok" value=""></div>
+          <div class="field"><div class="fieldHead"><label for="linkedin">LinkedIn link</label><button class="toggle mini iconTick" id="showLinkedin" aria-pressed="true" aria-label="Show LinkedIn icon on video"><span class="tick">✓</span>Show icon</button></div>
+            <input type="text" id="linkedin" value=""></div>
+        </div>
+
+        <h2 class="sec" style="margin-top:20px">Icon position &amp; size</h2>
+        <p class="hint" style="margin:0 0 12px">Real brand colours — Facebook blue, Instagram gradient, WhatsApp green, YouTube red… Tap an icon in the preview and it opens that link.</p>
+        <div class="grid2">
+          <div class="field"><label for="iconPos">Icons position</label>
+            <select id="iconPos">
+              <option value="right" selected>Right side</option>
+              <option value="left">Left side</option>
+              <option value="bottom">Bottom</option>
+            </select></div>
+        </div>
+        <div class="sliderRow"><label for="iconSize">Icon size</label>
+          <input type="range" id="iconSize" min="28" max="72" step="2" value="44"><output id="iconSizeVal">44</output></div>
+        <div class="toggleRow">
+          <button class="toggle" id="showIcons" aria-pressed="true"><span class="dot"></span>Show icons on video</button>
+          <button class="toggle" id="flyIcons" aria-pressed="true"><span class="dot"></span>Flying icons</button>
+          <button class="toggle" id="iconLine" aria-pressed="true"><span class="dot"></span>Shining orbit around icons</button>
+        </div>
+      </section>
+
+      <!-- LOGO -->
+      <section class="tabPage" id="page-logo">
+        <h2 class="sec">Logo</h2>
+        <div class="toolRow" style="margin:0 0 14px">
+          <button class="btn gold" id="btnLogo">Upload logo (PNG / JPG)</button>
+          <button class="btn" id="btnRemoveLogo">Use GEMZ badge</button>
+        </div>
+        <input type="file" id="fileLogo" accept="image/*" hidden>
+        <p class="hint" id="logoStatus" style="margin:0 0 12px">Using the GEMZ badge. Upload your logo and it shows at the top of the preview.</p>
+        <div class="field" style="margin-bottom:6px"><label>Logo position — always at the top, tap Left, Middle or Right</label></div>
+        <div class="logoPosRow" role="group" aria-label="Logo position at the top">
+          <button class="logoPosBtn" data-logo-pos="tl" aria-pressed="false">◀ Left<small>top left corner</small></button>
+          <button class="logoPosBtn on" data-logo-pos="tc" aria-pressed="true">Middle<small>top middle</small></button>
+          <button class="logoPosBtn" data-logo-pos="tr" aria-pressed="false">Right ▶<small>top right corner</small></button>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="logoShape">Logo shape</label>
+            <select id="logoShape">
+              <option value="round" selected>Round</option><option value="rounded">Rounded square</option>
+              <option value="rect">Rectangle</option>
+            </select></div>
+          <div class="field"><label for="logoAnim">Logo animation</label>
+            <select id="logoAnim">
+              <option value="zoom" selected>Zoom in</option><option value="fade">Fade in</option>
+              <option value="drop">Drop from top</option><option value="none">None</option>
+            </select></div>
+        </div>
+        <div class="sliderRow"><label for="logoSize">Logo size</label>
+          <input type="range" id="logoSize" min="70" max="260" step="2" value="150"><output id="logoSizeVal">150</output></div>
+
+        <h2 class="sec" style="margin-top:22px">Shining orbit rings</h2>
+        <div class="toggleRow">
+          <button class="toggle" id="flyLogo" aria-pressed="true"><span class="dot"></span>Flying logo</button>
+          <button class="toggle" id="logoLine" aria-pressed="true"><span class="dot"></span>Shining orbit around logo</button>
+          <button class="toggle" id="buttonLine" aria-pressed="true"><span class="dot"></span>Shining orbit around icons</button>
+        </div>
+        <div class="field" style="margin-bottom:4px"><label>Orbit colour — tap to set both</label></div>
+        <div class="swatches" id="swatches">
+          <button class="swatch" data-color="#f5c542" style="background:#f5c542" aria-label="Gold"></button>
+          <button class="swatch" data-color="#38bdf8" style="background:#38bdf8" aria-label="Blue"></button>
+          <button class="swatch" data-color="#ffffff" style="background:#ffffff" aria-label="White"></button>
+          <button class="swatch" data-color="#f87171" style="background:#f87171" aria-label="Red"></button>
+          <button class="swatch" data-color="#4ade80" style="background:#4ade80" aria-label="Green"></button>
+          <button class="swatch" data-color="#f472b6" style="background:#f472b6" aria-label="Pink"></button>
+          <button class="swatch" data-color="#a78bfa" style="background:#a78bfa" aria-label="Purple"></button>
+        </div>
+        <div class="colorRow">
+          <div class="field"><label for="logoLineColor">Logo orbit colour</label>
+            <input type="color" id="logoLineColor" value="#f5c542"></div>
+          <div class="field"><label for="btnLineColor">Icon orbit colour</label>
+            <input type="color" id="btnLineColor" value="#38bdf8"></div>
+        </div>
+        <div class="sliderRow"><label for="lineSpeed">Orbit dot speed</label>
+          <input type="range" id="lineSpeed" min="0" max="300" step="5" value="110"><output id="lineSpeedVal">110</output></div>
+        <div class="sliderRow"><label for="lineThick">Orbit ring thickness</label>
+          <input type="range" id="lineThick" min="1" max="8" step="0.5" value="3"><output id="lineThickVal">3</output></div>
+        <div class="note">Try it: tap <b>gold</b>, then <b>blue</b> — a bright shining dot travels around the logo and every icon, like the wcg website orbit. Logo orbit and icon orbit can be different colours — gold, blue, or any colour.</div>
+      </section>
+
+      <!-- ADJUST -->
+      <section class="tabPage" id="page-adjust">
+        <h2 class="sec">Background &amp; blur area</h2>
+        <div class="grid2">
+          <div class="field"><label for="bgMode">Background style</label>
+            <select id="bgMode">
+              <option value="cover" selected>Fill screen (crop)</option>
+              <option value="blur">Blur background fill</option>
+              <option value="color">Colour background</option>
+            </select></div>
+          <div class="field"><label for="bgColor">Background colour</label>
+            <input type="color" id="bgColor" value="#0b1220"></div>
+        </div>
+        <div class="sliderRow"><label for="blurAmt">Blur amount</label>
+          <input type="range" id="blurAmt" min="0" max="60" step="1" value="28"><output id="blurAmtVal">28</output></div>
+        <div class="sliderRow"><label for="mediaScale">Video size</label>
+          <input type="range" id="mediaScale" min="45" max="160" step="1" value="88"><output id="mediaScaleVal">88%</output></div>
+        <div class="sliderRow"><label for="mediaY">Video position ↑↓</label>
+          <input type="range" id="mediaY" min="0" max="100" step="1" value="42"><output id="mediaYVal">42%</output></div>
+        <p class="hint">Blur area adjust: <b>Blur amount</b> = how strong the blur is. <b>Video size</b> smaller = bigger blur area around it. <b>Position</b> moves the video up or down.</p>
+
+        <h2 class="sec" style="margin-top:22px">Picture adjust</h2>
+        <div class="sliderRow"><label for="brightness">Brightness</label>
+          <input type="range" id="brightness" min="40" max="160" step="1" value="100"><output id="brightnessVal">100</output></div>
+        <div class="sliderRow"><label for="contrast">Contrast</label>
+          <input type="range" id="contrast" min="40" max="170" step="1" value="100"><output id="contrastVal">100</output></div>
+        <div class="sliderRow"><label for="saturation">Colour (saturation)</label>
+          <input type="range" id="saturation" min="0" max="220" step="1" value="100"><output id="saturationVal">100</output></div>
+        <div class="sliderRow"><label for="warmth">White balance</label>
+          <input type="range" id="warmth" min="-100" max="100" step="1" value="0"><output id="warmthVal">0</output></div>
+        <p class="hint" style="margin-top:0">White balance: left = cool blue, right = warm gold.</p>
+        <div class="sliderRow"><label for="clarity">Sharpness / clarity</label>
+          <input type="range" id="clarity" min="0" max="100" step="1" value="0"><output id="clarityVal">0</output></div>
+        <div class="sliderRow"><label for="vignette">Vignette (dark edges)</label>
+          <input type="range" id="vignette" min="0" max="100" step="1" value="25"><output id="vignetteVal">25</output></div>
+        <div class="toolRow"><button class="btn" id="btnResetAdjust">Reset adjust</button></div>
+      </section>
+
+      <!-- VOICE -->
+      <section class="tabPage" id="page-voice">
+        <h2 class="sec">English voice</h2>
+        <div class="field"><label for="voiceText">Voice words (English)</label>
+          <textarea id="voiceText">Welcome to GEMZ. Discover natural Ceylon gemstones and fine jewellery, selected for brilliance and beauty. Visit gemz dot l k today.</textarea></div>
+        <div class="field"><label for="voiceSel">Voice</label>
+          <select id="voiceSel"><option value="">Default English voice</option></select></div>
+        <div class="sliderRow"><label for="voiceRate">Voice speed</label>
+          <input type="range" id="voiceRate" min="0.6" max="1.4" step="0.05" value="0.95"><output id="voiceRateVal">0.95×</output></div>
+        <div class="sliderRow"><label for="voicePitch">Voice pitch</label>
+          <input type="range" id="voicePitch" min="0.6" max="1.5" step="0.05" value="1"><output id="voicePitchVal">1.00</output></div>
+        <div class="toolRow" style="margin-top:4px">
+          <button class="btn gold" id="btnSpeak">▶ Play generated voice</button>
+          <button class="btn" id="btnStopSpeak">Stop voice</button>
+        </div>
+        <div class="toggleRow" style="margin-top:12px">
+          <button class="toggle" id="speakOnPlay" aria-pressed="false"><span class="dot"></span>Speak when video plays</button>
+        </div>
+        <div class="note"><b>Honest note:</b> the generated voice plays aloud from your device. Browsers do not allow recording that voice into the exported file. To put a voice <b>inside</b> the video file, record your voice below or upload a voice MP3 — that one is mixed into the export with the music.</div>
+
+        <h2 class="sec">Record / upload voice (goes into the file)</h2>
+        <div class="toolRow" style="margin-top:0">
+          <button class="btn blue" id="btnRecord">● Record my voice</button>
+          <button class="btn" id="btnVoiceFile">Upload voice MP3</button>
+        </div>
+        <input type="file" id="fileVoice" accept="audio/*" hidden>
+        <div class="status" id="recordStatus">No recorded voice yet.</div>
+        <div class="sliderRow" style="margin-top:10px"><label for="voiceVol">Voice volume</label>
+          <input type="range" id="voiceVol" min="0" max="100" step="1" value="100"><output id="voiceVolVal">100</output></div>
+
+        <h2 class="sec" style="margin-top:22px">Music &amp; original sound</h2>
+        <div class="toolRow" style="margin-top:0">
+          <button class="btn gold" id="btnMusic">Upload music</button>
+        </div>
+        <input type="file" id="fileMusic" accept="audio/*" hidden>
+        <div class="status" id="musicStatus">No music yet. Music loops under the whole Reel.</div>
+        <div class="sliderRow" style="margin-top:10px"><label for="musicVol">Music volume</label>
+          <input type="range" id="musicVol" min="0" max="100" step="1" value="45"><output id="musicVolVal">45</output></div>
+        <div class="sliderRow"><label for="origVol">Video sound volume</label>
+          <input type="range" id="origVol" min="0" max="100" step="1" value="80"><output id="origVolVal">80</output></div>
+      </section>
+
+      <!-- EXPORT -->
+      <section class="tabPage" id="page-export">
+        <h2 class="sec">Download your video</h2>
+        <div class="note" style="margin-top:0">Video size: <b id="exportSizeLabel">720 × 1280 px</b> — change it in <b>Text &amp; Icons → Video size</b>. The download is exactly this width × height.</div>
+        <div class="note">Export plays the Reel one time and records it, so an 11-second Reel takes about 11 seconds. Keep this tab open while it works. Format is MP4 when your browser supports it, otherwise WebM (Facebook, Instagram and TikTok accept both).</div>
+        <div class="toolRow" style="margin-top:0">
+          <button class="btn gold" id="btnExport">⬇ Export video</button>
+          <button class="btn danger" id="btnCancelExport" disabled>Cancel</button>
+        </div>
+        <div class="progressWrap" id="progressWrap"><div id="exportBar"></div></div>
+        <div class="status" id="exportStatus"></div>
+        <div id="downloadWrap"></div>
+        <div class="note" style="margin-top:16px"><b>Icons:</b> clickable here in the preview. In the downloaded video the icons stay visible on the video the whole time, but no video file (MP4/WebM) can have clickable icons inside it.</div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var canvas = $("stage"), ctx = canvas.getContext("2d");
+function num(id){ return parseFloat($(id).value); }
+function isOn(id){ return $(id).getAttribute("aria-pressed") === "true"; }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function overlayT(){ return (playing || playhead>0.05 || exporting) ? playhead : 10; }
+function fmt(t){ var m = Math.floor(t/60), s = t - m*60; return m + ":" + (s<10?"0":"") + s.toFixed(1); }
+
+/* ---------- state ---------- */
+var clips = [], selId = null, nextId = 1;
+var playhead = 0, playing = false, lastTs = 0, exporting = false, exportCancel = false;
+var logoImg = null, buttonRects = [];
+/* Design space is always 720 wide; DH follows the selected social size.
+   vidW/vidH are the real export pixels. No copyright/footer text is drawn. */
+var DW = 720, DH = 1280, vidW = 720, vidH = 1280;
+function uiScale(){ return clamp(Math.sqrt(DH/1280), 0.55, 1); }
+function applyVideoSize(){
+  var parts = $("videoSize").value.split("x");
+  vidW = parseInt(parts[0],10); vidH = parseInt(parts[1],10);
+  DH = Math.round(DW * vidH / vidW);
+  var pw = Math.min(vidW, 720);
+  canvas.width = pw; canvas.height = Math.round(pw * vidH / vidW);
+  canvas.style.aspectRatio = vidW + " / " + vidH;
+  canvas.style.width = vidW >= vidH ? "100%" : "min(100%,380px)";
+  $("timelineSizeLabel").textContent = vidW + " × " + vidH + " px";
+  $("exportSizeLabel").textContent = vidW + " × " + vidH + " px";
+}
+var musicEl = new Audio(); musicEl.loop = true; musicEl.preload = "auto";
+var voiceEl = new Audio(); voiceEl.preload = "auto";
+var hasMusic = false, hasVoiceTrack = false;
+
+function makeClip(type, name, dur){
+  return { id: nextId++, type:type, name:name, duration:dur, trimStart:0, speed:1,
+           url:null, el:null, sourceDur:0, scene: (nextId % 2) };
+}
+clips.push(makeClip("demo","Demo — Gem shine",4));
+clips.push(makeClip("demo","Demo — Sapphire orbit",4));
+selId = clips[0].id;
+
+function clipsDur(){ return clips.reduce(function(a,c){ return a + c.duration; },0); }
+/* No end screen: the media itself runs to the very end, then loops. */
+function totalDur(){ return clipsDur(); }
+function clipStart(idx){ var t=0; for(var i=0;i<idx;i++) t+=clips[i].duration; return t; }
+function selClip(){ for(var i=0;i<clips.length;i++) if(clips[i].id===selId) return clips[i]; return clips[0]; }
+function selIndex(){ for(var i=0;i<clips.length;i++) if(clips[i].id===selId) return i; return 0; }
+var MAXCLIPS = 5;
+function canAddClip(){
+  if(clips.length >= MAXCLIPS){
+    $("clipLimitNote").innerHTML = "<b>Maximum 5 clips.</b> Delete one clip first if you want to add another video or photo.";
+    return false;
+  }
+  return true;
+}
+
+/* ---------- timeline UI ---------- */
+function renderTimeline(){
+  var tl = $("timeline");
+  tl.querySelectorAll(".clip").forEach(function(n){ n.remove(); });
+  clips.forEach(function(c, i){
+    var b = document.createElement("button");
+    b.className = "clip " + c.type + (c.id===selId ? " sel" : "");
+    b.style.flex = c.duration + " 1 0";
+    b.draggable = true;
+    b.innerHTML = '<span class="nm"></span><span class="du">' + c.duration.toFixed(1) + 's · ' +
+      (c.type==="demo" ? "demo" : c.type) + '</span>';
+    b.querySelector(".nm").textContent = c.name;
+    b.addEventListener("click", function(){ selId = c.id; seekTo(clipStart(i)); renderTimeline(); syncClipTools(); });
+    b.addEventListener("dragstart", function(e){ e.dataTransfer.setData("text/plain", String(c.id)); });
+    b.addEventListener("dragover", function(e){ e.preventDefault(); });
+    b.addEventListener("drop", function(e){
+      e.preventDefault();
+      var dragId = parseInt(e.dataTransfer.getData("text/plain"),10);
+      var from = clips.findIndex(function(x){ return x.id===dragId; });
+      if(from<0 || from===i) return;
+      var moved = clips.splice(from,1)[0]; clips.splice(i,0,moved);
+      renderTimeline();
+    });
+    tl.appendChild(b);
+  });
+  updateTransport();
+}
+function syncClipTools(){
+  var c = selClip(); if(!c) return;
+  $("clipName").textContent = "Selected: " + c.name;
+  $("clipDur").value = c.duration;
+  $("clipDurVal").textContent = c.duration.toFixed(1) + "s";
+  $("trimRow").style.display = c.type==="video" ? "" : "none";
+  if(c.type==="video"){
+    var maxTrim = Math.max(0, (c.sourceDur || c.duration) - c.duration*c.speed);
+    $("trimStart").max = Math.max(0.1, maxTrim);
+    $("trimStart").value = c.trimStart;
+    $("trimVal").textContent = c.trimStart.toFixed(1) + "s";
+  }
+  $("clipSpeed").value = String(c.speed);
+}
+function updateTransport(){
+  var total = totalDur();
+  $("seek").max = total;
+  if(document.activeElement !== $("seek")) $("seek").value = playhead;
+  $("timeLabel").textContent = fmt(playhead) + " / " + fmt(total);
+  $("btnPlay").textContent = playing ? "❚❚" : "▶";
+  var line = $("playheadLine");
+  if(line && total>0) line.style.left = "calc(" + (playhead/total*100) + "% - 1px)";
+}
+
+/* ---------- add media ---------- */
+$("btnAddMedia").addEventListener("click", function(){ $("fileMedia").click(); });
+$("fileMedia").addEventListener("change", function(e){
+  /* first own upload replaces the demo scenes */
+  if(clips.some(function(c){ return c.type==="demo"; }) && e.target.files.length){
+    clips = clips.filter(function(c){ return c.type!=="demo"; });
+  }
+  var skipped = 0, added = 0;
+  Array.prototype.forEach.call(e.target.files, function(file){
+    if(clips.length >= MAXCLIPS){ skipped++; return; }
+    var url = URL.createObjectURL(file);
+    if(file.type.indexOf("video") === 0){
+      var v = document.createElement("video");
+      v.src = url; v.muted = false; v.playsInline = true; v.preload = "auto"; v.crossOrigin = "anonymous";
+      var c = makeClip("video", file.name, 5); c.url = url; c.el = v;
+      v.addEventListener("loadedmetadata", function(){
+        c.sourceDur = v.duration || 5;
+        c.duration = clamp(Math.min(8, c.sourceDur), 1, 20);
+        renderTimeline(); syncClipTools();
+      });
+      clips.push(c); selId = c.id; added++;
+    } else if(file.type.indexOf("image") === 0){
+      var img = new Image(); img.src = url;
+      var c2 = makeClip("image", file.name, 4); c2.url = url; c2.el = img;
+      clips.push(c2); selId = c2.id; added++;
+    }
+  });
+  var fileCount = e.target.files.length;
+  e.target.value = "";
+  if(fileCount && !added && !skipped) $("clipLimitNote").innerHTML = "<b>That file could not be added.</b> Choose a video or photo file (MP4, MOV, JPG, PNG…).";
+  else if(skipped) $("clipLimitNote").innerHTML = "<b>Maximum 5 clips</b> — " + skipped + " file(s) were not added. Delete a clip first to add more.";
+  else if(clips.length) $("clipLimitNote").innerHTML = clips.length + " of 5 clips added — they play in order as one Reel. Add more videos or photos, or tap Export when ready.";
+  renderTimeline(); syncClipTools();
+});
+$("btnAddDemo").addEventListener("click", function(){
+  if(!canAddClip()) return;
+  var c = makeClip("demo", clips.length % 2 ? "Demo — Sapphire orbit" : "Demo — Gem shine", 4);
+  c.scene = clips.length % 2;
+  clips.push(c); selId = c.id; renderTimeline(); syncClipTools();
+});
+
+/* ---------- clip tools ---------- */
+$("clipDur").addEventListener("input", function(){
+  var c = selClip(); if(!c) return;
+  var d = num("clipDur");
+  if(c.type==="video" && c.sourceDur) d = Math.min(d, Math.max(0.5,(c.sourceDur - c.trimStart)/c.speed));
+  c.duration = d; $("clipDurVal").textContent = d.toFixed(1)+"s"; renderTimeline();
+});
+$("trimStart").addEventListener("input", function(){
+  var c = selClip(); if(!c) return;
+  c.trimStart = num("trimStart"); $("trimVal").textContent = c.trimStart.toFixed(1)+"s";
+});
+$("clipSpeed").addEventListener("change", function(){
+  var c = selClip(); if(c) c.speed = parseFloat($("clipSpeed").value);
+});
+$("btnDel").addEventListener("click", function(){
+  if(clips.length<=1){
+    $("clipLimitNote").innerHTML = "<b>One clip must stay.</b> Add another video or photo first, then delete this one.";
+    return;
+  }
+  var i = selIndex(); clips.splice(i,1);
+  selId = clips[Math.max(0,i-1)].id; playhead = clamp(playhead,0,totalDur());
+  renderTimeline(); syncClipTools();
+});
+$("btnDup").addEventListener("click", function(){
+  if(!canAddClip()) return;
+  var c = selClip(); if(!c) return;
+  var n = makeClip(c.type, c.name + " copy", c.duration);
+  n.trimStart = c.trimStart; n.speed = c.speed; n.url = c.url; n.sourceDur = c.sourceDur; n.scene = c.scene;
+  if(c.type==="video"){ var v=document.createElement("video"); v.src=c.url; v.playsInline=true; v.preload="auto"; n.el=v; }
+  if(c.type==="image"){ var im=new Image(); im.src=c.url; n.el=im; }
+  clips.splice(selIndex()+1,0,n); selId=n.id; renderTimeline(); syncClipTools();
+});
+$("btnSplit").addEventListener("click", function(){
+  if(!canAddClip()) return;
+  var t = playhead, acc = 0;
+  for(var i=0;i<clips.length;i++){
+    var c = clips[i];
+    if(t > acc+0.3 && t < acc + c.duration - 0.3){
+      var local = t - acc;
+      var n = makeClip(c.type, c.name + " (2)", c.duration - local);
+      n.speed = c.speed; n.url = c.url; n.sourceDur = c.sourceDur; n.scene = c.scene;
+      n.trimStart = c.trimStart + local*c.speed;
+      if(c.type==="video"){ var v=document.createElement("video"); v.src=c.url; v.playsInline=true; v.preload="auto"; n.el=v; }
+      if(c.type==="image"){ var im=new Image(); im.src=c.url; n.el=im; }
+      c.duration = local;
+      clips.splice(i+1,0,n); selId = n.id;
+      renderTimeline(); syncClipTools();
+      return;
+    }
+    acc += c.duration;
+  }
+  $("clipLimitNote").innerHTML = "<b>Split needs the playhead inside a clip.</b> Press Play or drag the time slider to the middle of a clip, then tap Split.";
+});
+$("btnLeft").addEventListener("click", function(){ moveClip(-1); });
+$("btnRight").addEventListener("click", function(){ moveClip(1); });
+function moveClip(dir){
+  var i = selIndex(), j = i + dir;
+  if(j<0 || j>=clips.length){
+    $("clipLimitNote").innerHTML = dir<0 ? "<b>This clip is already first.</b>" : "<b>This clip is already last.</b>";
+    return;
+  }
+  var tmp = clips[i]; clips[i] = clips[j]; clips[j] = tmp;
+  renderTimeline();
+}
+
+/* ---------- transport ---------- */
+function seekTo(t){
+  playhead = clamp(t, 0, totalDur());
+  syncMedia(true); updateTransport();
+}
+$("seek").addEventListener("input", function(){ seekTo(num("seek")); });
+$("btnRestart").addEventListener("click", function(){ seekTo(0); });
+$("btnPlay").addEventListener("click", function(){ playing ? pauseAll() : playAll(); });
+function playAll(){
+  ensureAudio();
+  if(playhead >= totalDur() - 0.05) playhead = 0;
+  playing = true;
+  if(isOn("speakOnPlay") && playhead < 0.25) speakVoice();
+  syncMedia(true); updateTransport();
+}
+function pauseAll(){
+  playing = false;
+  clips.forEach(function(c){ if(c.type==="video" && c.el) c.el.pause(); });
+  musicEl.pause(); voiceEl.pause();
+  updateTransport();
+}
+function currentClipAt(t){
+  var acc = 0;
+  for(var i=0;i<clips.length;i++){
+    if(t < acc + clips[i].duration || i === clips.length-1)
+      return { clip: clips[i], index: i, local: clamp(t-acc,0,clips[i].duration) };
+    acc += clips[i].duration;
+  }
+  return null;
+}
+function syncMedia(force){
+  var cur = currentClipAt(Math.min(playhead, Math.max(0, clipsDur() - 0.001)));
+  clips.forEach(function(c){
+    if(c.type!=="video" || !c.el) return;
+    if(cur && c === cur.clip){
+      var want = c.trimStart + cur.local * c.speed;
+      c.el.playbackRate = c.speed;
+      if(force || Math.abs(c.el.currentTime - want) > 0.4){
+        try{ c.el.currentTime = want; }catch(e){}
+      }
+      if(playing && c.el.paused) c.el.play().catch(function(){});
+      if(!playing && !c.el.paused) c.el.pause();
+    } else if(!c.el.paused) c.el.pause();
+  });
+  if(hasMusic){
+    if(playing && musicEl.paused) musicEl.play().catch(function(){});
+    if(!playing && !musicEl.paused) musicEl.pause();
+  }
+  if(hasVoiceTrack){
+    if(playing){
+      if(Math.abs(voiceEl.currentTime - playhead) > 0.5 && playhead < (voiceEl.duration||0))
+        try{ voiceEl.currentTime = playhead; }catch(e){}
+      if(voiceEl.paused && playhead < (voiceEl.duration||0)) voiceEl.play().catch(function(){});
+    } else if(!voiceEl.paused) voiceEl.pause();
+  }
+}
+
+/* ---------- tabs, toggles, sliders ---------- */
+document.querySelectorAll(".tab").forEach(function(tab){
+  tab.addEventListener("click", function(){
+    document.querySelectorAll(".tab").forEach(function(x){ x.classList.remove("on"); });
+    document.querySelectorAll(".tabPage").forEach(function(x){ x.classList.remove("on"); });
+    tab.classList.add("on");
+    $("page-" + tab.getAttribute("data-tab")).classList.add("on");
+  });
+});
+document.querySelectorAll(".toggle").forEach(function(t){
+  t.addEventListener("click", function(){
+    t.setAttribute("aria-pressed", t.getAttribute("aria-pressed")==="true" ? "false" : "true");
+    /* the icon-orbit switch appears in two tabs — keep both the same,
+       otherwise turning it on in one tab still looks broken */
+    if(t.id==="iconLine") $("buttonLine").setAttribute("aria-pressed", t.getAttribute("aria-pressed"));
+    if(t.id==="buttonLine") $("iconLine").setAttribute("aria-pressed", t.getAttribute("aria-pressed"));
+    updateTransport();
+  });
+});
+document.querySelectorAll(".iconTick").forEach(function(tk){
+  tk.addEventListener("click", function(){
+    tk.closest(".field").classList.toggle("off", tk.getAttribute("aria-pressed")!=="true");
+  });
+});
+var sliderOutputs = [
+["logoSize","logoSizeVal",""],["lineSpeed","lineSpeedVal",""],["lineThick","lineThickVal",""],
+  ["blurAmt","blurAmtVal",""],["mediaScale","mediaScaleVal","%"],["mediaY","mediaYVal","%"],
+  ["brightness","brightnessVal",""],["contrast","contrastVal",""],["saturation","saturationVal",""],
+  ["warmth","warmthVal",""],["clarity","clarityVal",""],["vignette","vignetteVal",""],
+  ["voiceVol","voiceVolVal",""],["musicVol","musicVolVal",""],["origVol","origVolVal",""],
+  ["iconSize","iconSizeVal",""]
+];
+sliderOutputs.forEach(function(pair){
+  $(pair[0]).addEventListener("input", function(){
+    var v = num(pair[0]);
+    $(pair[1]).textContent = (pair[2]==="s" ? v.toFixed(1) : Math.round(v)) + pair[2];
+    applyVolumes(); updateTransport();
+  });
+});
+$("voiceRate").addEventListener("input", function(){ $("voiceRateVal").textContent = num("voiceRate").toFixed(2)+"×"; });
+$("voicePitch").addEventListener("input", function(){ $("voicePitchVal").textContent = num("voicePitch").toFixed(2); });
+var resettingAdjust = false;
+$("btnResetAdjust").addEventListener("click", function(){
+  var defs = {brightness:100,contrast:100,saturation:100,warmth:0,clarity:0,vignette:25,blurAmt:28,mediaScale:88,mediaY:42};
+  resettingAdjust = true;
+  Object.keys(defs).forEach(function(k){
+    $(k).value = defs[k];
+    $(k).dispatchEvent(new Event("input"));
+  });
+  resettingAdjust = false;
+});
+/* Blur amount / video size / video position only show in Blur mode, and
+   background colour only in Colour mode — switch mode automatically when
+   those controls are touched, so they never look broken. */
+["mediaScale","mediaY"].forEach(function(id){
+  $(id).addEventListener("input", function(){
+    if(!resettingAdjust && $("bgMode").value==="cover") $("bgMode").value = "blur";
+  });
+});
+$("blurAmt").addEventListener("input", function(){
+  if(!resettingAdjust && $("bgMode").value!=="blur") $("bgMode").value = "blur";
+});
+$("bgColor").addEventListener("input", function(){ $("bgMode").value = "color"; });
+document.querySelectorAll("#swatches .swatch").forEach(function(sw){
+  sw.addEventListener("click", function(){
+    $("logoLineColor").value = sw.getAttribute("data-color");
+    $("btnLineColor").value = sw.getAttribute("data-color");
+  });
+});
+
+/* ---------- logo upload ---------- */
+$("btnLogo").addEventListener("click", function(){ $("fileLogo").click(); });
+$("fileLogo").addEventListener("change", function(e){
+  var f = e.target.files[0]; if(!f) return;
+  var img = new Image();
+  img.onload = function(){ logoImg = img; $("logoStatus").textContent = "Your logo is on the video ✓ Use Left / Middle / Right below to place it at the top."; };
+  img.onerror = function(){ $("logoStatus").textContent = "That logo file could not be read. Try a PNG or JPG logo."; };
+  img.src = URL.createObjectURL(f);
+  e.target.value = "";
+});
+$("btnRemoveLogo").addEventListener("click", function(){ logoImg = null; $("logoStatus").textContent = "Using the GEMZ badge. Upload your logo and it shows at the top of the preview."; });
+/* Logo position: always at the top — Left corner, Middle, or Right corner.
+   Tapping a button slides the logo across the top to that place. */
+var logoPosValue = "tc";
+var logoCxDesign = null, logoLastTs = 0;
+document.querySelectorAll("[data-logo-pos]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    logoPosValue = btn.getAttribute("data-logo-pos");
+    document.querySelectorAll("[data-logo-pos]").forEach(function(b){
+      var on = b === btn;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  });
+});
+
+/* ---------- audio graph ---------- */
+var audioCtx = null, origGain = null, musicGain = null, voiceGain = null, streamDest = null;
+function routeEl(el, gain){
+  if(el._routed || !audioCtx) return;
+  try{
+    var src = audioCtx.createMediaElementSource(el);
+    src.connect(gain); el._routed = true;
+  }catch(e){}
+}
+function ensureAudio(){
+  if(audioCtx){ if(audioCtx.state==="suspended") audioCtx.resume(); routeAll(); return; }
+  try{
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    origGain = audioCtx.createGain(); musicGain = audioCtx.createGain(); voiceGain = audioCtx.createGain();
+    [origGain, musicGain, voiceGain].forEach(function(g){ g.connect(audioCtx.destination); });
+    routeAll(); applyVolumes();
+  }catch(e){ audioCtx = null; }
+}
+function routeAll(){
+  if(!audioCtx) return;
+  clips.forEach(function(c){ if(c.type==="video" && c.el) routeEl(c.el, origGain); });
+  routeEl(musicEl, musicGain); routeEl(voiceEl, voiceGain);
+}
+function applyVolumes(){
+  if(!audioCtx) return;
+  if(origGain) origGain.gain.value = num("origVol")/100;
+  if(musicGain) musicGain.gain.value = num("musicVol")/100;
+  if(voiceGain) voiceGain.gain.value = num("voiceVol")/100;
+}
+
+/* ---------- generated voice ---------- */
+function loadVoices(){
+  if(!("speechSynthesis" in window)) return;
+  var voices = speechSynthesis.getVoices().filter(function(v){ return /^en/i.test(v.lang); });
+  var sel = $("voiceSel"), keep = sel.value;
+  sel.innerHTML = '<option value="">Default English voice</option>';
+  voices.forEach(function(v){
+    var o = document.createElement("option");
+    o.value = v.name; o.textContent = v.name + " (" + v.lang + ")";
+    sel.appendChild(o);
+  });
+  sel.value = keep;
+}
+if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function speakVoice(){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance($("voiceText").value.trim());
+  u.lang = "en-US"; u.rate = num("voiceRate"); u.pitch = num("voicePitch");
+  var name = $("voiceSel").value;
+  if(name){
+    var v = speechSynthesis.getVoices().filter(function(x){ return x.name===name; })[0];
+    if(v) u.voice = v;
+  }
+  speechSynthesis.speak(u);
+}
+$("btnSpeak").addEventListener("click", speakVoice);
+$("btnStopSpeak").addEventListener("click", function(){
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+});
+
+/* ---------- record / upload voice, music ---------- */
+var recorder = null, recChunks = [];
+$("btnRecord").addEventListener("click", function(){
+  if(recorder && recorder.state === "recording"){ recorder.stop(); return; }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    $("recordStatus").textContent = "Microphone recording is not available in this browser. Upload a voice MP3 instead.";
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    recChunks = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = function(e){ if(e.data.size) recChunks.push(e.data); };
+    recorder.onstop = function(){
+      stream.getTracks().forEach(function(t){ t.stop(); });
+      var blob = new Blob(recChunks, {type: recorder.mimeType || "audio/webm"});
+      voiceEl.src = URL.createObjectURL(blob); hasVoiceTrack = true;
+      $("btnRecord").textContent = "● Record my voice";
+      $("recordStatus").textContent = "Voice recorded ✓ It plays from the start and is mixed into the exported video.";
+    };
+    recorder.start();
+    $("btnRecord").textContent = "■ Stop recording";
+    $("recordStatus").textContent = "Recording… speak now, then tap Stop.";
+  }).catch(function(){
+    $("recordStatus").textContent = "Microphone permission was not given. Upload a voice MP3 instead.";
+  });
+});
+$("btnVoiceFile").addEventListener("click", function(){ $("fileVoice").click(); });
+$("fileVoice").addEventListener("change", function(e){
+  var f = e.target.files[0]; if(!f) return;
+  voiceEl.src = URL.createObjectURL(f); hasVoiceTrack = true;
+  $("recordStatus").textContent = "Voice file added: " + f.name + " ✓ Mixed into the exported video.";
+  e.target.value = "";
+});
+$("btnMusic").addEventListener("click", function(){ $("fileMusic").click(); });
+$("fileMusic").addEventListener("change", function(e){
+  var f = e.target.files[0]; if(!f) return;
+  musicEl.src = URL.createObjectURL(f); hasMusic = true;
+  $("musicStatus").textContent = "Music added: " + f.name + " ✓ Loops under the whole Reel.";
+  if(playing) musicEl.play().catch(function(){});
+  e.target.value = "";
+});
+
+/* ---------- drawing ---------- */
+function rr(x,y,w,h,r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function ease(p){ return 1 - Math.pow(1-p,3); }
+/* Flying: gentle float up-down and sideways. amp is in canvas pixels. */
+function flyOffset(now, phase, amp){
+  var tt = now/1000;
+  return { x: Math.sin(tt*0.9 + phase) * amp * 0.55,
+           y: Math.sin(tt*1.35 + phase) * amp };
+}
+/* Shining orbit ring, wcg style: a thin glowing ring with one bright
+   satellite dot travelling around it, leaving a fading light trail.
+   Not a dashed line. geom is a circle {cx,cy,r} or rounded rect {x,y,w,h,rad}. */
+function hexA(hex,a){
+  var m=/^#([0-9a-f]{6})$/i.exec(hex||"");
+  if(!m) return hex;
+  var n=parseInt(m[1],16);
+  return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+a+")";
+}
+function geomPath(g){
+  if(g.r!==undefined){ ctx.beginPath(); ctx.arc(g.cx,g.cy,g.r,0,Math.PI*2); }
+  else rr(g.x,g.y,g.w,g.h,g.rad);
+}
+function geomPerim(g){
+  if(g.r!==undefined) return 2*Math.PI*g.r;
+  var rad=Math.min(g.rad,g.w/2,g.h/2);
+  return 2*(g.w-2*rad)+2*(g.h-2*rad)+2*Math.PI*rad;
+}
+function geomPoint(g,d){
+  var perim=geomPerim(g);
+  d=((d%perim)+perim)%perim;
+  if(g.r!==undefined){
+    var a=-Math.PI/2+d/g.r;
+    return {x:g.cx+Math.cos(a)*g.r, y:g.cy+Math.sin(a)*g.r};
+  }
+  var rad=Math.min(g.rad,g.w/2,g.h/2), lw=g.w-2*rad, lh=g.h-2*rad, arc=Math.PI*rad/2;
+  var x=g.x, y=g.y, w=g.w, h=g.h;
+  if(d<lw) return {x:x+rad+d, y:y}; d-=lw;
+  if(d<arc){ var a1=-Math.PI/2+d/rad; return {x:x+w-rad+Math.cos(a1)*rad, y:y+rad+Math.sin(a1)*rad}; } d-=arc;
+  if(d<lh) return {x:x+w, y:y+rad+d}; d-=lh;
+  if(d<arc){ var a2=d/rad; return {x:x+w-rad+Math.cos(a2)*rad, y:y+h-rad+Math.sin(a2)*rad}; } d-=arc;
+  if(d<lw) return {x:x+w-rad-d, y:y+h}; d-=lw;
+  if(d<arc){ var a3=Math.PI/2+d/rad; return {x:x+rad+Math.cos(a3)*rad, y:y+h-rad+Math.sin(a3)*rad}; } d-=arc;
+  if(d<lh) return {x:x, y:y+h-rad-d}; d-=lh;
+  var a4=Math.PI+d/rad;
+  return {x:x+rad+Math.cos(a4)*rad, y:y+rad+Math.sin(a4)*rad};
+}
+function orbitStroke(g, color, now, s, opts){
+  opts=opts||{};
+  var thick=Math.max(1,(opts.thick!==undefined?opts.thick:num("lineThick"))*s);
+  var perim=geomPerim(g);
+  var speed=(opts.speed!==undefined?opts.speed:num("lineSpeed"))*s*(opts.dir||1);
+  var head=(now/1000)*speed+(opts.phase||0)*perim;
+  var baseAlpha=ctx.globalAlpha;
+  ctx.save();
+  ctx.lineCap="round"; ctx.lineJoin="round";
+  /* thin glowing orbit ring */
+  geomPath(g);
+  ctx.strokeStyle=color; ctx.globalAlpha=baseAlpha*0.38; ctx.lineWidth=thick;
+  ctx.shadowColor=color; ctx.shadowBlur=9*s;
+  ctx.stroke();
+  /* fading light trail behind the satellite dot */
+  var trail=Math.min(perim*0.34,200*s), steps=22, prev=geomPoint(g,head);
+  ctx.shadowBlur=0;
+  for(var i=1;i<=steps;i++){
+    var pt=geomPoint(g,head-trail*i/steps*(speed<0?-1:1));
+    var f=1-i/steps;
+    ctx.beginPath(); ctx.moveTo(prev.x,prev.y); ctx.lineTo(pt.x,pt.y);
+    ctx.strokeStyle=color; ctx.globalAlpha=baseAlpha*f*f*0.95;
+    ctx.lineWidth=Math.max(0.6,thick*(0.35+0.85*f));
+    ctx.stroke();
+    prev=pt;
+  }
+  /* bright shining satellite dot */
+  var hp=geomPoint(g,head), dotR=Math.max(4.2*s,thick*2.1), glowR=dotR*3.4;
+  var glow=ctx.createRadialGradient(hp.x,hp.y,0,hp.x,hp.y,glowR);
+  glow.addColorStop(0,"rgba(255,255,255,0.98)");
+  glow.addColorStop(0.22,hexA(color,0.95));
+  glow.addColorStop(0.55,hexA(color,0.38));
+  glow.addColorStop(1,hexA(color,0));
+  ctx.globalAlpha=baseAlpha; ctx.shadowBlur=0;
+  ctx.fillStyle=glow;
+  ctx.beginPath(); ctx.arc(hp.x,hp.y,glowR,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#ffffff";
+  ctx.shadowColor=color; ctx.shadowBlur=16*s;
+  ctx.beginPath(); ctx.arc(hp.x,hp.y,dotR*0.62,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+function filterStr(blurPx){
+  var clarity = num("clarity");
+  var f = "brightness(" + num("brightness")/100 + ") contrast(" + (num("contrast")+clarity*0.35)/100 +
+          ") saturate(" + (num("saturation")+clarity*0.25)/100 + ")";
+  var warm = num("warmth");
+  if(warm > 0) f += " sepia(" + (warm/100*0.45) + ")";
+  if(blurPx) f += " blur(" + blurPx + "px)";
+  return f;
+}
+function warmthOverlay(x,y,w,h){
+  var warm = num("warmth");
+  if(!warm) return;
+  ctx.save();
+  ctx.globalCompositeOperation = "overlay";
+  ctx.fillStyle = warm > 0 ? "rgba(255,166,66," + (warm/100*0.5) + ")"
+                           : "rgba(80,150,255," + (-warm/100*0.5) + ")";
+  ctx.fillRect(x,y,w,h);
+  ctx.restore();
+}
+function mediaDims(c){
+  if(!c.el) return null;
+  if(c.type==="video"){
+    if(c.el.readyState < 2 || !c.el.videoWidth) return null;
+    return {w:c.el.videoWidth, h:c.el.videoHeight};
+  }
+  if(c.type==="image"){
+    if(!c.el.complete || !c.el.naturalWidth) return null;
+    return {w:c.el.naturalWidth, h:c.el.naturalHeight};
+  }
+  return null;
+}
+function drawCover(el, iw, ih, x, y, w, h, zoom, panX){
+  var scale = Math.max(w/iw, h/ih) * zoom;
+  var dw = iw*scale, dh = ih*scale;
+  var dx = x + (w-dw)/2 + (panX||0), dy = y + (h-dh)/2;
+  ctx.save(); ctx.beginPath(); ctx.rect(x,y,w,h); ctx.clip();
+  ctx.drawImage(el, dx, dy, dw, dh);
+  ctx.restore();
+}
+function drawDemo(c, local, s){
+  var W = canvas.width, H = canvas.height, t = local;
+  var g = ctx.createRadialGradient(W/2,H*0.38,60*s,W/2,H*0.5,H*0.75);
+  if(c.scene === 0){ g.addColorStop(0,"#1b2a4a"); g.addColorStop(0.55,"#0a1020"); g.addColorStop(1,"#04060c"); }
+  else { g.addColorStop(0,"#0b2b4d"); g.addColorStop(0.55,"#071426"); g.addColorStop(1,"#030812"); }
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  var i, a, r;
+  if(c.scene === 0){
+    /* rotating faceted gem with gold ring */
+    var cx=W/2, cy=H*0.36, R=170*s*clamp(DH/1280,0.42,1)*(1+0.04*Math.sin(t*1.6));
+    orbitStroke({cx:cx,cy:cy,r:R*1.28},"#f5c542",t*1000,s,{speed:85,thick:2.2,phase:0.12});
+    orbitStroke({cx:cx,cy:cy,r:R*1.45},"#38bdf8",t*1000,s,{speed:65,dir:-1,thick:2,phase:0.55});
+    var rot = t*0.35;
+    for(i=0;i<8;i++){
+      a = rot + i*Math.PI/4;
+      var x1=cx+Math.cos(a)*R, y1=cy+Math.sin(a)*R*1.12;
+      var a2=rot+(i+1)*Math.PI/4;
+      var x2=cx+Math.cos(a2)*R, y2=cy+Math.sin(a2)*R*1.12;
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(x1,y1); ctx.lineTo(x2,y2); ctx.closePath();
+      ctx.fillStyle = i%2 ? "rgba(56,150,248,.55)" : "rgba(125,211,252,.8)";
+      ctx.fill();
+      ctx.strokeStyle="rgba(224,242,254,.85)"; ctx.lineWidth=1.6*s; ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(cx,cy,R*0.34,0,Math.PI*2);
+    ctx.fillStyle="rgba(224,242,254,.92)"; ctx.fill();
+  } else {
+    /* blue orbit rings */
+    var cx2=W/2, cy2=H*0.38;
+    for(i=0;i<4;i++){
+      r=(90+i*72)*s*clamp(DH/1280,0.42,1);
+      orbitStroke({cx:cx2,cy:cy2,r:r}, i%2?"#f5c542":"#38bdf8", t*1000, s,
+        {speed:70+i*22, dir:i%2?-1:1, thick:2, phase:i*0.27});
+    }
+    ctx.beginPath(); ctx.arc(cx2,cy2,54*s*clamp(DH/1280,0.42,1),0,Math.PI*2);
+    var cg=ctx.createRadialGradient(cx2-16*s,cy2-16*s,4*s,cx2,cy2,58*s*clamp(DH/1280,0.42,1));
+    cg.addColorStop(0,"#e0f2fe"); cg.addColorStop(1,"#0369a1");
+    ctx.fillStyle=cg; ctx.fill();
+  }
+  /* sparkles */
+  for(i=0;i<42;i++){
+    var px=((i*173.3)%DW)*s, py=((i*291.7)%DH)*s;
+    var tw=0.35+0.65*Math.abs(Math.sin(t*1.8+i*1.31));
+    ctx.fillStyle="rgba(255,255,255,"+(0.55*tw)+")";
+    ctx.beginPath(); ctx.arc(px,py,(1.4+(i%3))*s*tw,0,Math.PI*2); ctx.fill();
+  }
+}
+function drawClip(c, local, now, tr){
+  var W=canvas.width, H=canvas.height, s=W/720;
+  ctx.save();
+  if(tr){
+    ctx.globalAlpha = tr.alpha==null?1:tr.alpha;
+    if(tr.dx) ctx.translate(tr.dx*s,0);
+    if(tr.scale && tr.scale!==1){
+      ctx.translate(W/2,H/2); ctx.scale(tr.scale,tr.scale); ctx.translate(-W/2,-H/2);
+    }
+  }
+  if(c.type==="demo"){
+    var demoMode = $("bgMode").value;
+    if(demoMode==="cover"){
+      ctx.filter = filterStr(0);
+      drawDemo(c, local*c.speed, s);
+      ctx.filter = "none";
+      warmthOverlay(0,0,W,H);
+    } else {
+      ctx.fillStyle = demoMode==="color" ? $("bgColor").value : "#000";
+      ctx.fillRect(0,0,W,H);
+      if(demoMode==="blur"){
+        ctx.filter = filterStr(num("blurAmt")*s) + " brightness(0.82)";
+        drawDemo(c, local*c.speed, s);
+        ctx.filter = "none";
+      }
+      var dScale = num("mediaScale")/100;
+      var dmw = W*dScale, dmh = Math.min(H*0.86, dmw*H/W);
+      if(dmh >= H*0.86) dmw = dmh*W/H;
+      var dRect = { x:(W-dmw)/2, y:(H-dmh)*(num("mediaY")/100), w:dmw, h:dmh };
+      ctx.save();
+      ctx.shadowColor="rgba(0,0,0,.55)"; ctx.shadowBlur=34*s;
+      ctx.fillStyle="#000"; rr(dRect.x,dRect.y,dRect.w,dRect.h,22*s); ctx.fill();
+      ctx.restore();
+      ctx.save(); rr(dRect.x,dRect.y,dRect.w,dRect.h,22*s); ctx.clip();
+      ctx.translate(dRect.x,dRect.y); ctx.scale(dRect.w/W, dRect.h/H);
+      ctx.filter = filterStr(0);
+      drawDemo(c, local*c.speed, s);
+      ctx.filter = "none";
+      warmthOverlay(0,0,W,H);
+      ctx.restore();
+    }
+    ctx.restore(); return;
+  }
+  var dims = mediaDims(c);
+  var mode = $("bgMode").value;
+  ctx.fillStyle = mode==="color" ? $("bgColor").value : "#000";
+  ctx.fillRect(0,0,W,H);
+  if(!dims){
+    ctx.fillStyle="rgba(255,255,255,.75)";
+    ctx.font="700 "+(30*s*uiScale())+"px Manrope,sans-serif"; ctx.textAlign="center";
+    ctx.fillText("Loading clip…", W/2, H/2);
+    ctx.restore(); return;
+  }
+  var p = c.duration ? clamp(local*c.speed/c.duration,0,1) : 0;
+  var zoom=1, panX=0, anim=$("photoAnim").value;
+  if(c.type==="image"){
+    if(anim==="zoomin") zoom=1+0.13*p;
+    if(anim==="zoomout") zoom=1.13-0.13*p;
+    if(anim==="pan"){ zoom=1.12; panX=(p-0.5)*70*s; }
+  }
+  if(mode==="blur"){
+    ctx.filter = filterStr(num("blurAmt")*s) + " brightness(0.82)";
+    drawCover(c.el, dims.w, dims.h, -40*s,-40*s, W+80*s, H+80*s, 1.05, 0);
+    ctx.filter = "none";
+  }
+  var scalePct = num("mediaScale")/100;
+  var rect;
+  if(mode==="cover"){
+    rect = {x:0,y:0,w:W,h:H};
+    zoom *= Math.max(1, scalePct);
+  } else {
+    var mw = W*scalePct;
+    var mh = Math.min(H*0.86, mw*dims.h/dims.w);
+    if(mh >= H*0.86) mw = mh*dims.w/dims.h;
+    rect = { x:(W-mw)/2, y:(H-mh)*(num("mediaY")/100), w:mw, h:mh };
+    ctx.save();
+    ctx.shadowColor="rgba(0,0,0,.55)"; ctx.shadowBlur=34*s;
+    ctx.fillStyle="#000"; rr(rect.x,rect.y,rect.w,rect.h,22*s); ctx.fill();
+    ctx.restore();
+    ctx.save(); rr(rect.x,rect.y,rect.w,rect.h,22*s); ctx.clip();
+  }
+  ctx.filter = filterStr(0);
+  drawCover(c.el, dims.w, dims.h, rect.x, rect.y, rect.w, rect.h, zoom, panX);
+  ctx.filter = "none";
+  warmthOverlay(rect.x,rect.y,rect.w,rect.h);
+  if(mode!=="cover") ctx.restore();
+  ctx.restore();
+}
+
+/* ---------- buttons / links ---------- */
+function normUrl(v){
+  v=(v||"").trim(); if(!v) return "";
+  if(!/^https?:\/\//i.test(v)) v="https://"+v;
+  return v;
+}
+function getIconLinks(){
+  /* only ticked icons show on the video; unticked = hidden */
+  var list=[];
+  var web=normUrl($("website").value);
+  if(web && isOn("showWebsite")) list.push({type:"web", url:web, dot:"#f5c542"});
+  var wa=$("whatsapp").value.replace(/[^\d]/g,"");
+  if(wa && isOn("showWhatsapp")) list.push({type:"whatsapp", url:"https://wa.me/"+wa, dot:"#25d366"});
+  var ph=$("phone").value.trim();
+  if(ph && isOn("showCall")) list.push({type:"call", url:"tel:"+ph.replace(/[^\d+]/g,""), dot:"#38bdf8"});
+  var em=$("email").value.trim();
+  if(em && em.indexOf("@")>0 && isOn("showEmail")) list.push({type:"email", url:"mailto:"+em, dot:"#334155"});
+  var fb=normUrl($("facebook").value);
+  if(fb && isOn("showFacebook")) list.push({type:"facebook", url:fb, dot:"#1877f2"});
+  var ig=normUrl($("instagram").value);
+  if(ig && isOn("showInstagram")) list.push({type:"instagram", url:ig, dot:"#e1306c"});
+  var yt=normUrl($("youtube").value);
+  if(yt && isOn("showYoutube")) list.push({type:"youtube", url:yt, dot:"#ff0000"});
+  var tt=normUrl($("tiktok").value);
+  if(tt && isOn("showTiktok")) list.push({type:"tiktok", url:tt, dot:"#25f4ee"});
+  var li=normUrl($("linkedin").value);
+  if(li && isOn("showLinkedin")) list.push({type:"linkedin", url:li, dot:"#0a66c2"});
+  return list;
+}
+/* ---------- social icons (brand colours) ---------- */
+function drawSocialIcon(cx,cy,d,item,now,s,alpha){
+  var r=d/2;
+  ctx.save(); ctx.globalAlpha=alpha;
+  ctx.shadowColor="rgba(0,0,0,.5)"; ctx.shadowBlur=10*s; ctx.shadowOffsetY=3*s;
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+  if(item.type==="instagram"){
+    var g=ctx.createLinearGradient(cx-r,cy+r,cx+r,cy-r);
+    g.addColorStop(0,"#feda75"); g.addColorStop(0.35,"#fa7e1e");
+    g.addColorStop(0.62,"#d62976"); g.addColorStop(0.85,"#962fbf"); g.addColorStop(1,"#4f5bd5");
+    ctx.fillStyle=g;
+  } else if(item.type==="tiktok") ctx.fillStyle="#010101";
+  else if(item.type==="web") ctx.fillStyle="#111827";
+  else ctx.fillStyle=item.dot;
+  ctx.fill();
+  ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+  ctx.strokeStyle="rgba(255,255,255,.35)"; ctx.lineWidth=1.3*s; ctx.stroke();
+  ctx.fillStyle="#fff"; ctx.strokeStyle="#fff";
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  var t=item.type;
+  if(t==="facebook"){
+    ctx.font="900 "+(d*0.72)+"px Manrope,sans-serif";
+    ctx.fillText("f",cx,cy+d*0.1);
+  } else if(t==="instagram"){
+    var bw=d*0.52;
+    ctx.lineWidth=d*0.07;
+    rr(cx-bw/2,cy-bw/2,bw,bw,bw*0.3); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx,cy,bw*0.21,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx+bw*0.32,cy-bw*0.32,d*0.045,0,Math.PI*2); ctx.fill();
+  } else if(t==="youtube"){
+    ctx.beginPath();
+    ctx.moveTo(cx-d*0.13,cy-d*0.18); ctx.lineTo(cx-d*0.13,cy+d*0.18); ctx.lineTo(cx+d*0.22,cy);
+    ctx.closePath(); ctx.fill();
+  } else if(t==="whatsapp"){
+    /* speech bubble with phone inside */
+    ctx.lineWidth=d*0.075; ctx.strokeStyle="#fff";
+    ctx.beginPath(); ctx.arc(cx,cy-d*0.03,d*0.27,Math.PI*0.75,Math.PI*2.05); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx-d*0.2,cy+d*0.16); ctx.lineTo(cx-d*0.3,cy+d*0.34); ctx.lineTo(cx-d*0.02,cy+d*0.24);
+    ctx.stroke();
+    ctx.font="700 "+(d*0.34)+"px Manrope,sans-serif";
+    ctx.fillText("☎",cx,cy-d*0.02);
+  } else if(t==="call"){
+    ctx.font="700 "+(d*0.5)+"px Manrope,sans-serif";
+    ctx.fillText("☎",cx,cy+d*0.02);
+  } else if(t==="tiktok"){
+    ctx.font="900 "+(d*0.56)+"px Manrope,sans-serif";
+    ctx.fillStyle="#25f4ee"; ctx.fillText("♪",cx-d*0.045,cy-d*0.03);
+    ctx.fillStyle="#fe2c55"; ctx.fillText("♪",cx+d*0.045,cy+d*0.03);
+    ctx.fillStyle="#fff"; ctx.fillText("♪",cx,cy);
+  } else if(t==="linkedin"){
+    ctx.font="900 "+(d*0.44)+"px Manrope,sans-serif";
+    ctx.fillText("in",cx,cy+d*0.02);
+  } else if(t==="email"){
+    var ew=d*0.56, eh=d*0.4;
+    ctx.lineWidth=d*0.065; ctx.strokeStyle="#fff";
+    rr(cx-ew/2,cy-eh/2,ew,eh,d*0.06); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx-ew/2+d*0.03,cy-eh/2+d*0.04); ctx.lineTo(cx,cy+d*0.05);
+    ctx.lineTo(cx+ew/2-d*0.03,cy-eh/2+d*0.04); ctx.stroke();
+  } else { /* website globe */
+    ctx.strokeStyle="#f5c542"; ctx.lineWidth=d*0.06;
+    ctx.beginPath(); ctx.arc(cx,cy,d*0.27,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx,cy,d*0.13,d*0.27,0,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx-d*0.27,cy); ctx.lineTo(cx+d*0.27,cy); ctx.stroke();
+  }
+  ctx.restore();
+  if(isOn("iconLine") && isOn("buttonLine")){
+    ctx.save(); ctx.globalAlpha=alpha;
+    orbitStroke({cx:cx,cy:cy,r:r+3.5*s}, $("btnLineColor").value, now, s);
+    ctx.restore();
+  }
+}
+function drawIconsMain(now,s){
+  buttonRects=[];
+  var ui=uiScale();
+  if(!isOn("showIcons")) return null;
+  var items=getIconLinks(); if(!items.length) return null;
+  var alpha=ease(clamp((overlayT()-0.55)/0.6,0,1));
+  if(alpha<=0) return null;
+  var gap=13*ui, pos=$("iconPos").value;
+  var d=num("iconSize")*ui;
+  /* shrink to fit so icons never run off the frame */
+  if(pos==="bottom") d=Math.min(d,(648-gap*(items.length-1))/items.length);
+  else d=Math.min(d,(DH*0.62-gap*(items.length-1))/items.length);
+  var total=items.length*d+(items.length-1)*gap;
+  items.forEach(function(item,i){
+    var cx,cy;
+    if(pos==="bottom"){
+      cx=((DW-total)/2 + d/2 + i*(d+gap))*s;
+      cy=(DH-64*ui-d/2)*s;
+    } else {
+      cx=(pos==="left" ? 44 : DW-44)*s;
+      cy=(DH/2 - total/2 + d/2 + i*(d+gap))*s;
+    }
+    if(isOn("flyIcons")){
+      var fo=flyOffset(now, i*0.75, 8*ui*s);
+      cx+=fo.x; cy+=fo.y;
+    }
+    drawSocialIcon(cx,cy,d*s,item,now,s,alpha);
+    buttonRects.push({x:cx-d*s/2,y:cy-d*s/2,w:d*s,h:d*s,url:item.url});
+  });
+  /* top edge of the bottom icon row, so the details line sits above it;
+     with side icons the details line sits near the bottom instead */
+  return pos==="bottom" ? (DH-64*ui-d) : null;
+}
+
+/* ---------- logo ---------- */
+function drawLogoAt(cx,cy,size,now,s,alpha,scaleMul){
+  var shape=$("logoShape").value;
+  var w=size*s*(scaleMul||1), h=w;
+  if(logoImg && shape==="rect"){
+    var ar=logoImg.naturalWidth/Math.max(1,logoImg.naturalHeight);
+    if(ar>1) h=w/ar; else w=h*ar;
+  }
+  var x=cx-w/2, y=cy-h/2;
+  ctx.save(); ctx.globalAlpha=alpha;
+  function shapePath(){
+    if(shape==="round"){ ctx.beginPath(); ctx.arc(cx,cy,w/2,0,Math.PI*2); }
+    else rr(x,y,w,h, shape==="rounded"?26*s:8*s);
+  }
+  shapePath();
+  ctx.fillStyle="rgba(8,12,22,.58)"; ctx.fill();
+  ctx.save(); shapePath(); ctx.clip();
+  if(logoImg){
+    var pad=w*0.07;
+    var sc=Math.min((w-pad*2)/logoImg.naturalWidth,(h-pad*2)/logoImg.naturalHeight);
+    var dw=logoImg.naturalWidth*sc, dh=logoImg.naturalHeight*sc;
+    ctx.drawImage(logoImg,cx-dw/2,cy-dh/2,dw,dh);
+  } else {
+    var g=ctx.createRadialGradient(cx-w*0.18,cy-w*0.2,4*s,cx,cy,w*0.62);
+    g.addColorStop(0,"#26334d"); g.addColorStop(1,"#070b14");
+    ctx.fillStyle=g; ctx.fillRect(x,y,w,h);
+    /* small gem */
+    ctx.save(); ctx.translate(cx,cy-h*0.17);
+    var R=w*0.15;
+    ctx.beginPath();
+    ctx.moveTo(0,-R); ctx.lineTo(R*0.85,-R*0.15); ctx.lineTo(0,R); ctx.lineTo(-R*0.85,-R*0.15);
+    ctx.closePath(); ctx.fillStyle="#38bdf8"; ctx.fill();
+    ctx.strokeStyle="#e0f2fe"; ctx.lineWidth=1.6*s; ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle="#f5c542"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.font="900 "+(w*0.21)+"px Archivo,Manrope,sans-serif";
+    ctx.fillText("GEMZ",cx,cy+h*0.18);
+  }
+  ctx.restore();
+  shapePath();
+  ctx.strokeStyle="rgba(255,255,255,.3)"; ctx.lineWidth=1.4*s; ctx.stroke();
+  ctx.restore();
+  if(isOn("logoLine")){
+    ctx.save(); ctx.globalAlpha=alpha;
+    var og = shape==="round" ? {cx:cx,cy:cy,r:w/2+2.5*s}
+      : {x:x-2.5*s,y:y-2.5*s,w:w+5*s,h:h+5*s,rad:(shape==="rounded"?28.5:10.5)*s};
+    orbitStroke(og, $("logoLineColor").value, now, s);
+    ctx.restore();
+  }
+  return {x:x,y:y,w:w,h:h};
+}
+function drawLogoMain(now,s){
+  var ui=uiScale(), size=num("logoSize")*ui, pos=logoPosValue;
+  /* always at the top: left corner, middle, or right corner */
+  var targetCx = pos==="tl" ? 38*ui+size/2 : pos==="tr" ? DW-38*ui-size/2 : DW/2;
+  /* slide smoothly across the top when Left / Middle / Right is tapped */
+  if(logoCxDesign===null || !logoLastTs) logoCxDesign = targetCx;
+  else {
+    var dt = Math.min(0.1, Math.max(0, (now-logoLastTs)/1000));
+    logoCxDesign += (targetCx-logoCxDesign) * (1-Math.exp(-dt*7));
+    if(Math.abs(targetCx-logoCxDesign) < 0.5) logoCxDesign = targetCx;
+  }
+  logoLastTs = now;
+  var cx = logoCxDesign*s;
+  var cy = (40*ui+size/2)*s;
+  var p=ease(clamp(overlayT()/0.75,0,1)), anim=$("logoAnim").value;
+  var alpha=1, mul=1;
+  if(anim==="fade") alpha=p;
+  if(anim==="zoom"){ alpha=p; mul=0.55+0.45*p; }
+  if(anim==="drop"){ alpha=p; cy-=(1-p)*110*s*ui; }
+  if(isOn("flyLogo")){
+    var fo=flyOffset(now, 0.4, 9*ui*s);
+    cx+=fo.x; cy+=fo.y;
+  }
+  drawLogoAt(cx,cy,size,now,s,alpha,mul);
+}
+
+/* ---------- text ---------- */
+var FONT_STYLES = {
+  manrope:{name:"Manrope — Modern Clean", family:"Manrope,sans-serif", head:800, body:600, detail:700},
+  poppins:{name:"Poppins — Modern Round", family:"Poppins,sans-serif", head:700, body:600, detail:700},
+  montserrat:{name:"Montserrat — Modern Geometric", family:"Montserrat,sans-serif", head:800, body:600, detail:700},
+  jakarta:{name:"Plus Jakarta — Modern Soft", family:"'Plus Jakarta Sans',sans-serif", head:800, body:600, detail:700},
+  dmsans:{name:"DM Sans — Modern Simple", family:"'DM Sans',sans-serif", head:900, body:700, detail:800},
+  oswald:{name:"Oswald — Tall Strong", family:"Oswald,sans-serif", head:600, body:500, detail:600},
+  bebas:{name:"Bebas Neue — Tall Poster", family:"'Bebas Neue',sans-serif", head:400, body:400, detail:400},
+  archivo:{name:"Archivo — Heavy Bold", family:"Archivo,sans-serif", head:900, body:700, detail:800},
+  playfair:{name:"Playfair — Elegant Serif (gem luxury)", family:"'Playfair Display',serif", head:700, body:600, detail:700},
+  cinzel:{name:"Cinzel — Luxury Serif", family:"Cinzel,serif", head:700, body:600, detail:700},
+  dancing:{name:"Dancing Script — Handwritten", family:"'Dancing Script',cursive", head:700, body:600, detail:700}
+};
+function fontStyle(){ return FONT_STYLES[$("textFont").value] || FONT_STYLES.manrope; }
+function loadFont(f){
+  if(!(document.fonts && document.fonts.load)) return;
+  var fam = f.family.split(",")[0];
+  document.fonts.load(f.head + ' 58px ' + fam);
+  document.fonts.load(f.body + ' 31px ' + fam);
+  document.fonts.load(f.detail + ' 27px ' + fam);
+}
+function applyFontChoice(){
+  var f = fontStyle();
+  ["headline","description","details"].forEach(function(id){
+    $(id).style.fontFamily = f.family;
+    $(id).style.fontWeight = f.head;
+  });
+  /* gold box on the tapped font button + clear "now using" line,
+     so the change is easy to see even between similar modern fonts */
+  document.querySelectorAll(".fontBtn").forEach(function(b){
+    var on = b.getAttribute("data-font") === $("textFont").value;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  $("fontNow").textContent = "Now using: " + f.name + " — look at the headline on the preview.";
+  loadFont(f);
+}
+$("textFont").addEventListener("change", applyFontChoice);
+document.querySelectorAll(".fontBtn").forEach(function(b){
+  b.addEventListener("click", function(){
+    $("textFont").value = b.getAttribute("data-font");
+    applyFontChoice();
+  });
+});
+/* load every font style up front so each button sample and the
+   preview show the real font the moment it is tapped */
+Object.keys(FONT_STYLES).forEach(function(k){ loadFont(FONT_STYLES[k]); });
+/* ---------- text position & size (each line adjustable) ---------- */
+/* size = design px at 720 wide; x/y = % of frame width/height (line centre) */
+var TEXT_DEFAULTS = {
+  headline:    { size:58, x:50, y:57 },
+  description: { size:31, x:50, y:67 },
+  details:     { size:27, x:50, y:88 }
+};
+var textAdjust = JSON.parse(JSON.stringify(TEXT_DEFAULTS));
+var selectedText = "headline";
+var textRects = [], draggingText = null, suppressCanvasClick = false;
+function syncTextControls(){
+  document.querySelectorAll("[data-text][data-prop]").forEach(function(inp){
+    var key = inp.getAttribute("data-text"), prop = inp.getAttribute("data-prop");
+    var v = Math.round(textAdjust[key][prop]);
+    inp.value = v;
+    var out = $(inp.id + "Val");
+    if(out) out.textContent = v + (prop === "size" ? "" : "%");
+  });
+  document.querySelectorAll(".textGroup").forEach(function(g){
+    g.classList.toggle("sel", g.getAttribute("data-group") === selectedText);
+  });
+  document.querySelectorAll("[data-select-text]").forEach(function(b){
+    var on = b.getAttribute("data-select-text") === selectedText;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+document.querySelectorAll("[data-text][data-prop]").forEach(function(inp){
+  inp.addEventListener("input", function(){
+    var key = inp.getAttribute("data-text"), prop = inp.getAttribute("data-prop");
+    textAdjust[key][prop] = parseFloat(inp.value);
+    selectedText = key;
+    syncTextControls();
+  });
+});
+document.querySelectorAll("[data-select-text]").forEach(function(b){
+  b.addEventListener("click", function(){
+    selectedText = b.getAttribute("data-select-text");
+    syncTextControls();
+  });
+});
+document.querySelectorAll(".textGroup").forEach(function(g){
+  g.addEventListener("pointerdown", function(){
+    selectedText = g.getAttribute("data-group");
+    syncTextControls();
+  });
+});
+document.querySelectorAll("[data-text-pos]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var where = b.getAttribute("data-text-pos");
+    if(where === "reset"){
+      textAdjust = JSON.parse(JSON.stringify(TEXT_DEFAULTS));
+    } else {
+      var ys = where === "top"    ? { headline:30, description:40, details:48 }
+             : where === "middle" ? { headline:48, description:58, details:66 }
+             :                      { headline:62, description:72, details:88 };
+      ["headline","description","details"].forEach(function(k){
+        textAdjust[k].y = ys[k];
+        textAdjust[k].x = 50;
+      });
+    }
+    syncTextControls();
+  });
+});
+/* Gem promotion wording presets */
+var GEM_PRESETS = {
+  sapphire: { headline:"Ceylon Blue Sapphire",
+    description:"Natural • Certified • Sri Lanka origin",
+    details:"Sri Lanka • Bangkok • Worldwide delivery",
+    voice:"Ceylon blue sapphire from GEMZ. Natural, certified, and full of brilliance. Message us today for details." },
+  ruby: { headline:"Natural Ruby",
+    description:"Rich red colour • Certified gemstone",
+    details:"Sri Lanka • Bangkok • Worldwide delivery",
+    voice:"Natural ruby from GEMZ. Rich red colour and beautiful brilliance. Message us today for details." },
+  emerald: { headline:"Natural Emerald",
+    description:"Vivid green • Certified gemstone",
+    details:"Sri Lanka • Bangkok • Worldwide delivery",
+    voice:"Natural emerald from GEMZ. Vivid green colour and elegant beauty. Message us today for details." },
+  jewellery: { headline:"Fine Jewellery by GEMZ",
+    description:"Gold • Diamonds • Coloured gemstones",
+    details:"Sri Lanka • Bangkok • Worldwide delivery",
+    voice:"Fine jewellery by GEMZ. Gold, diamonds, and coloured gemstones made to shine. Visit gemz dot l k today." }
+};
+document.querySelectorAll(".gemPreset").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var pr = GEM_PRESETS[btn.getAttribute("data-preset")];
+    if(!pr) return;
+    $("headline").value = pr.headline;
+    $("description").value = pr.description;
+    $("details").value = pr.details;
+    $("voiceText").value = pr.voice;
+  });
+});
+$("videoSize").addEventListener("change", applyVideoSize);
+/* Animations only show while the video plays from the right moment —
+   choosing one replays the preview from there so it is seen at once. */
+function replayFrom(t){ if(exporting) return; seekTo(t); playAll(); }
+$("textAnim").addEventListener("change", function(){ replayFrom(0); });
+$("logoAnim").addEventListener("change", function(){ replayFrom(0); });
+$("transition").addEventListener("change", function(){
+  replayFrom(clips.length>1 ? Math.max(0, clipStart(1)-0.45) : 0);
+});
+$("photoAnim").addEventListener("change", function(){ replayFrom(clipStart(selIndex())); });
+function wrapLines(text,maxW){
+  var words=text.split(/\s+/).filter(Boolean), lines=[], line="";
+  words.forEach(function(w){
+    var test=line?line+" "+w:w;
+    if(ctx.measureText(test).width>maxW && line){ lines.push(line); line=w; }
+    else line=test;
+  });
+  if(line) lines.push(line);
+  return lines;
+}
+function drawTextMain(now,s,iconsTop){
+  textRects=[];
+  if(!isOn("showText")) return;
+  var W=canvas.width, H=canvas.height, ui=uiScale(), f=fontStyle();
+  var fly=isOn("flyText") ? flyOffset(now, 1.6, 7*ui*s) : {x:0,y:0};
+  var anim=$("textAnim").value;
+  var p=ease(clamp(overlayT()/0.9,0,1));
+  var alpha=p, dy=0, mul=1;
+  if(anim==="slide") dy=(1-p)*56*s*ui;
+  if(anim==="zoom") mul=0.7+0.3*p;
+  if(anim==="pop") mul=0.6+0.4*p+Math.sin(p*Math.PI)*0.09;
+  if(anim==="none"){ alpha=1; }
+  var headline=$("headline").value.trim();
+  if(anim==="type" && headline){
+    var chars=Math.floor(headline.length*clamp(overlayT()/1.4,0,1));
+    headline=headline.slice(0,chars);
+    alpha=1;
+  }
+  /* one adjustable line: own size, own x/y centre; kept inside the frame */
+  function block(key,text,weight,color,blockAlpha,extraDy,blockMul){
+    if(!text || blockAlpha<=0) return;
+    var st=textAdjust[key];
+    var size=st.size*ui*s*(blockMul||1);
+    var flyOff=(draggingText && draggingText.key===key) ? {x:0,y:0} : fly;
+    ctx.save();
+    ctx.globalAlpha=blockAlpha; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.shadowColor="rgba(0,0,0,.78)"; ctx.shadowBlur=15*s; ctx.shadowOffsetY=3*s;
+    ctx.fillStyle=color;
+    ctx.font=weight+" "+size+"px "+f.family;
+    var lines=wrapLines(text,640*s);
+    var lineH=size*1.16, totalH=lines.length*lineH, maxW=0;
+    lines.forEach(function(ln){ maxW=Math.max(maxW,ctx.measureText(ln).width); });
+    var cx=(DW*st.x/100)*s+flyOff.x;
+    var cy=(DH*st.y/100)*s+flyOff.y+(extraDy||0);
+    cx = maxW>=W-20*s ? W/2 : clamp(cx,maxW/2+10*s,W-maxW/2-10*s);
+    cy = clamp(cy,totalH/2+8*s,Math.max(totalH/2+8*s,H-totalH/2-8*s));
+    if(key==="details" && iconsTop) cy = Math.min(cy, iconsTop*s - totalH/2 - 8*s);
+    lines.forEach(function(ln,i){
+      ctx.fillText(ln,cx,cy-totalH/2+lineH*(i+0.5));
+    });
+    var rect={key:key,x:cx-maxW/2-14*s,y:cy-totalH/2-10*s,
+              w:maxW+28*s,h:totalH+20*s};
+    textRects.push(rect);
+    /* selection box in the preview only — never in the exported video */
+    if(key===selectedText && !exporting){
+      ctx.shadowBlur=0; ctx.shadowOffsetY=0;
+      ctx.strokeStyle="#f5c542"; ctx.lineWidth=Math.max(1.5,2*s);
+      ctx.setLineDash([9*s,7*s]);
+      rr(rect.x,rect.y,rect.w,rect.h,10*s); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+  block("headline",headline,f.head,$("textColor").value,alpha,dy,mul);
+  block("description",$("description").value.trim(),f.body,"rgba(255,255,255,.94)",
+        ease(clamp((overlayT()-0.35)/0.7,0,1)),0,1);
+  block("details",$("details").value.trim(),f.detail,"#f5c542",
+        ease(clamp((overlayT()-0.6)/0.7,0,1)),0,1);
+}
+
+/* ---------- main draw + loop ---------- */
+function draw(now){
+  var W=canvas.width,H=canvas.height,s=W/720;
+  ctx.fillStyle="#000"; ctx.fillRect(0,0,W,H);
+  {
+    var cur=currentClipAt(Math.min(playhead,Math.max(0,clipsDur()-0.001)));
+    var trans=$("transition").value;
+    if(cur && cur.index>0 && cur.local<0.5 && trans!=="none"){
+      var prev=clips[cur.index-1], p=cur.local/0.5;
+      drawClip(prev,Math.max(0,prev.duration-(0.5-cur.local)),now,null);
+      var tr={alpha:1,dx:0,scale:1};
+      if(trans==="fade") tr.alpha=p;
+      if(trans==="slide") tr.dx=(1-p)*720;
+      if(trans==="zoom"){ tr.alpha=p; tr.scale=0.86+0.14*p; }
+      drawClip(cur.clip,cur.local,now,tr);
+    } else if(cur){
+      drawClip(cur.clip,cur.local,now,null);
+    }
+    var vig=num("vignette")/100;
+    if(vig>0){
+      var vg=ctx.createRadialGradient(W/2,H/2,H*0.32,W/2,H/2,H*0.72);
+      vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(1,"rgba(0,0,0,"+(vig*0.75)+")");
+      ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+    }
+    var iconsTop=drawIconsMain(now,s);
+    drawTextMain(now,s,iconsTop);
+    drawLogoMain(now,s);
+  }
+  /* progress bar */
+  var total=totalDur();
+  ctx.fillStyle="rgba(255,255,255,.22)"; ctx.fillRect(0,H-7*s,W,7*s);
+  ctx.fillStyle="#f5c542"; ctx.fillRect(0,H-7*s,W*clamp(playhead/total,0,1),7*s);
+}
+function tick(ts){
+  var dt=lastTs?Math.min(0.34,(ts-lastTs)/1000):0;
+  lastTs=ts;
+  if(playing){
+    playhead+=dt;
+    if(playhead>=totalDur()){
+      if(exporting){ playhead=totalDur(); }
+      else { playhead=0; syncMedia(true); }
+    }
+    syncMedia(false);
+    updateTransport();
+  }
+  draw(ts);
+  requestAnimationFrame(tick);
+}
+
+/* canvas button clicks */
+function canvasPos(e){
+  var r=canvas.getBoundingClientRect();
+  return { x:(e.clientX-r.left)*canvas.width/r.width,
+           y:(e.clientY-r.top)*canvas.height/r.height };
+}
+function textRectAt(p){
+  for(var i=textRects.length-1;i>=0;i--){
+    var r=textRects[i];
+    if(p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h) return r;
+  }
+  return null;
+}
+/* drag a text line on the preview to change its position */
+canvas.addEventListener("pointerdown",function(e){
+  if(exporting) return;
+  var p=canvasPos(e), r=textRectAt(p);
+  if(!r) return;
+  selectedText=r.key;
+  draggingText={key:r.key,startX:p.x,startY:p.y,moved:false,
+                origX:textAdjust[r.key].x,origY:textAdjust[r.key].y};
+  syncTextControls();
+  try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+  e.preventDefault();
+});
+canvas.addEventListener("pointermove",function(e){
+  var p=canvasPos(e);
+  if(draggingText){
+    var dxDesign=(p.x-draggingText.startX)/(canvas.width/DW);
+    var dyDesign=(p.y-draggingText.startY)/(canvas.height/DH);
+    if(Math.abs(dxDesign)+Math.abs(dyDesign)>3) draggingText.moved=true;
+    textAdjust[draggingText.key].x=clamp(draggingText.origX+dxDesign/DW*100,5,95);
+    textAdjust[draggingText.key].y=clamp(draggingText.origY+dyDesign/DH*100,5,95);
+    syncTextControls();
+    canvas.style.cursor="grabbing";
+    return;
+  }
+  if(textRectAt(p)){ canvas.style.cursor="grab"; return; }
+  var hit=false;
+  buttonRects.forEach(function(b){
+    if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h) hit=true;
+  });
+  canvas.style.cursor=hit?"pointer":"default";
+});
+function endTextDrag(){
+  if(draggingText && draggingText.moved) suppressCanvasClick=true;
+  draggingText=null;
+  canvas.style.cursor="default";
+}
+canvas.addEventListener("pointerup",endTextDrag);
+canvas.addEventListener("pointercancel",endTextDrag);
+canvas.addEventListener("click",function(e){
+  if(suppressCanvasClick){ suppressCanvasClick=false; return; }
+  var p=canvasPos(e);
+  if(textRectAt(p)) return; /* tapping words selects them, opens nothing */
+  for(var i=0;i<buttonRects.length;i++){
+    var b=buttonRects[i];
+    if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){
+      window.open(b.url,"_blank","noopener");
+      return;
+    }
+  }
+});
+
+/* ---------- export ---------- */
+$("btnCancelExport").addEventListener("click",function(){ exportCancel=true; });
+$("btnExport").addEventListener("click",function(){
+  if(exporting) return;
+  if(!canvas.captureStream || typeof MediaRecorder==="undefined"){
+    $("exportStatus").textContent="This browser cannot record video. Try Chrome on computer or Android.";
+    return;
+  }
+  ensureAudio(); routeAll();
+  canvas.width=vidW; canvas.height=vidH;
+  var stream=canvas.captureStream(30);
+  if(audioCtx){
+    try{
+      streamDest=audioCtx.createMediaStreamDestination();
+      [origGain,musicGain,voiceGain].forEach(function(g){ g.connect(streamDest); });
+      streamDest.stream.getAudioTracks().forEach(function(t){ stream.addTrack(t); });
+    }catch(e){}
+  }
+  var mimes=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+  var mime="";
+  for(var i=0;i<mimes.length;i++) if(MediaRecorder.isTypeSupported(mimes[i])){ mime=mimes[i]; break; }
+  var rec;
+  try{
+    rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:(vidW*vidH>1500000?14000000:8000000),audioBitsPerSecond:160000});
+  }catch(e){
+    rec=new MediaRecorder(stream);
+  }
+  var chunks=[];
+  rec.ondataavailable=function(e){ if(e.data.size) chunks.push(e.data); };
+  rec.onstop=function(){
+    exporting=false;
+    clearInterval(timer);
+    if(streamDest && audioCtx){
+      [origGain,musicGain,voiceGain].forEach(function(g){ try{g.disconnect(streamDest);}catch(e){} });
+      streamDest=null;
+    }
+    applyVideoSize();
+    pauseAll();
+    $("btnExport").disabled=false; $("btnCancelExport").disabled=true;
+    $("progressWrap").style.display="none";
+    if(exportCancel){
+      $("exportStatus").textContent="Export cancelled.";
+      return;
+    }
+    var type=rec.mimeType||mime||"video/webm";
+    var ext=type.indexOf("mp4")>=0?"mp4":"webm";
+    var blob=new Blob(chunks,{type:type});
+    var url=URL.createObjectURL(blob);
+    var mb=(blob.size/1048576).toFixed(1);
+    $("exportStatus").textContent="Done ✓ "+vidW+" × "+vidH+" px · "+mb+" MB · "+ext.toUpperCase();
+    $("downloadWrap").innerHTML="";
+    var a=document.createElement("a");
+    a.href=url; a.download="gemz-video-"+vidW+"x"+vidH+"."+ext;
+    a.textContent="⬇ Download video ("+ext.toUpperCase()+", "+mb+" MB)";
+    $("downloadWrap").appendChild(a);
+  };
+  exporting=true; exportCancel=false;
+  $("btnExport").disabled=true; $("btnCancelExport").disabled=false;
+  $("progressWrap").style.display="block"; $("exportBar").style.width="0%";
+  $("downloadWrap").innerHTML="";
+  $("exportStatus").textContent="Exporting… playing the Reel one time to record it. Keep this tab open.";
+  seekTo(0);
+  if(hasMusic) try{musicEl.currentTime=0;}catch(e){}
+  if(hasVoiceTrack) try{voiceEl.currentTime=0;}catch(e){}
+  rec.start(250);
+  playing=true; syncMedia(true); updateTransport();
+  if(isOn("speakOnPlay")) speakVoice();
+  var timer=setInterval(function(){
+    var pct=clamp(playhead/totalDur()*100,0,100);
+    $("exportBar").style.width=pct+"%";
+    if(exportCancel || playhead>=totalDur()-0.03){
+      clearInterval(timer);
+      setTimeout(function(){ if(rec.state!=="inactive") rec.stop(); },350);
+    }
+  },200);
+});
+
+/* ---------- init ---------- */
+applyVideoSize();
+applyFontChoice();
+syncTextControls();
+renderTimeline();
+syncClipTools();
+updateTransport();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
