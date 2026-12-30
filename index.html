@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <!-- Extra headline fonts load after the page opens, so opening stays fast -->
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@600;700;800;900&family=Oswald:wght@500;600;700&family=Bebas+Neue&family=Archivo:wght@700;800;900&family=Cinzel:wght@600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Montserrat:wght@100;200;300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=DM+Sans:wght@600;700;800;900&family=Oswald:wght@500;600;700&family=Bebas+Neue&family=Archivo:wght@700;800;900&family=Cinzel:wght@600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   :root{
     --bg:#eef1f6; --panel:#ffffff; --panel2:#f4f6fa; --ink:#141a26; --muted:#5b6577;
@@ -226,6 +226,7 @@
         <div class="field"><label for="videoSize">Social media size (width × height)</label>
           <select id="videoSize">
             <option value="720x1280" selected>720 × 1280 px — Reels / TikTok 9:16, smaller file</option>
+            <option value="original">Original video size — fit whole video, no crop</option>
             <option value="1080x1920">1080 × 1920 px — Reels / TikTok / Shorts 9:16, best quality</option>
             <option value="1080x1350">1080 × 1350 px — Instagram Portrait 4:5</option>
             <option value="1080x1080">1080 × 1080 px — Square Post 1:1</option>
@@ -233,7 +234,7 @@
             <option value="1280x720">1280 × 720 px — Landscape 16:9, smaller file</option>
             <option value="1200x675">1200 × 675 px — Facebook / X Landscape</option>
           </select></div>
-        <p class="hint" style="margin:-6px 0 16px">Preview and downloaded video follow this size.</p>
+        <p class="hint" style="margin:-6px 0 16px">Preview and downloaded video follow this size. <b>Original video size</b> uses your first added video/photo width × height and fits the whole video — nothing is cropped. <span id="originalSizeNote"></span></p>
         <h2 class="sec">Gem promotion wording</h2>
         <p class="hint" style="margin:0 0 10px">This editor is for <b>gem promotion videos</b>. Tap a gem and the headline, description, details and voice words fill in — then edit them as you like.</p>
         <div class="toolRow" style="margin:0 0 18px">
@@ -263,6 +264,8 @@
             </select></div>
           <div class="field"><label for="textFont">Font style — modern fonts</label>
             <select id="textFont">
+              <option value="sqftlight" style="font-family:Montserrat,sans-serif;font-weight:200">SquareFeet Light — Montserrat Thin Capitals (sqft web font)</option>
+              <option value="sqftbold" style="font-family:Montserrat,sans-serif;font-weight:700">SquareFeet Bold — Montserrat Bold Capitals (sqft web font)</option>
               <option value="manrope" style="font-family:Manrope,sans-serif">Manrope — Modern Clean</option>
               <option value="poppins" style="font-family:Poppins,sans-serif">Poppins — Modern Round</option>
               <option value="montserrat" style="font-family:Montserrat,sans-serif">Montserrat — Modern Geometric</option>
@@ -288,6 +291,8 @@
         </div>
         <div class="field" style="margin:2px 0 8px"><label>Font styles — tap one, the preview words change at once</label></div>
         <div class="fontGrid" id="fontGrid" role="group" aria-label="Font styles">
+          <button class="fontBtn" data-font="sqftlight" aria-pressed="false"><span class="fontSample" style="font-family:Montserrat,sans-serif;font-weight:200;letter-spacing:3px">SHINE WITH GEMZ</span><span class="fontName">SquareFeet Light — Montserrat Thin (sqft web font)</span></button>
+          <button class="fontBtn" data-font="sqftbold" aria-pressed="false"><span class="fontSample" style="font-family:Montserrat,sans-serif;font-weight:700;letter-spacing:2px">SHINE WITH GEMZ</span><span class="fontName">SquareFeet Bold — Montserrat Bold (sqft web font)</span></button>
           <button class="fontBtn" data-font="manrope" aria-pressed="false"><span class="fontSample" style="font-family:Manrope,sans-serif;font-weight:800">Shine with GEMZ</span><span class="fontName">Manrope — Modern Clean</span></button>
           <button class="fontBtn" data-font="poppins" aria-pressed="false"><span class="fontSample" style="font-family:Poppins,sans-serif;font-weight:700">Shine with GEMZ</span><span class="fontName">Poppins — Modern Round</span></button>
           <button class="fontBtn" data-font="montserrat" aria-pressed="false"><span class="fontSample" style="font-family:Montserrat,sans-serif;font-weight:800">Shine with GEMZ</span><span class="fontName">Montserrat — Modern Geometric</span></button>
@@ -391,8 +396,28 @@
             <input type="text" id="linkedin" value=""></div>
         </div>
 
-        <h2 class="sec" style="margin-top:20px">Icon position &amp; size</h2>
-        <p class="hint" style="margin:0 0 12px">Real brand colours — Facebook blue, Instagram gradient, WhatsApp green, YouTube red… Tap an icon in the preview and it opens that link.</p>
+        <h2 class="sec" style="margin-top:20px">Icon position, size &amp; colour</h2>
+        <p class="hint" style="margin:0 0 12px"><b>Gold only</b> = every social icon gold, no brand colours. <b>No colour</b> = clear background, white icon only. Tap an icon in the preview and it opens that link.</p>
+        <div class="choiceGrid" role="group" aria-label="Social icon colour" style="grid-template-columns:1fr 1fr 1fr">
+          <button class="choiceBtn on" data-icon-style="gold" aria-pressed="true">Gold only<small>all icons gold</small></button>
+          <button class="choiceBtn" data-icon-style="brand" aria-pressed="false">Brand colours<small>Facebook blue, WhatsApp green…</small></button>
+          <button class="choiceBtn" data-icon-style="none" aria-pressed="false">No colour<small>clear, white icon</small></button>
+        </div>
+        <div class="toggleRow" style="margin-bottom:8px">
+          <button class="toggle mini" id="iconBgOn" aria-pressed="true" aria-label="Tick for icon background colour, untick for no colour"><span class="tick">✓</span>Icon background colour — untick = no colour</button>
+        </div>
+        <div class="colorRow">
+          <div class="field"><label for="iconBgColor">Inside icon background colour</label>
+            <input type="color" id="iconBgColor" value="#f5c542"></div>
+        </div>
+        <div class="swatches" id="iconBgSwatches" style="margin-top:0">
+          <button class="swatch" data-icon-bg="#f5c542" style="background:#f5c542" aria-label="Gold icon background"></button>
+          <button class="swatch" data-icon-bg="#111827" style="background:#111827" aria-label="Black icon background"></button>
+          <button class="swatch" data-icon-bg="#ffffff" style="background:#ffffff" aria-label="White icon background"></button>
+          <button class="swatch" data-icon-bg="#9b111e" style="background:#9b111e" aria-label="Red icon background"></button>
+          <button class="swatch" data-icon-bg="#0b3d2e" style="background:#0b3d2e" aria-label="Green icon background"></button>
+          <button class="swatch" data-icon-bg="#123a6d" style="background:#123a6d" aria-label="Blue icon background"></button>
+        </div>
         <div class="grid2">
           <div class="field"><label for="iconPos">Icons position</label>
             <select id="iconPos">
@@ -439,6 +464,27 @@
         </div>
         <div class="sliderRow"><label for="logoSize">Logo size</label>
           <input type="range" id="logoSize" min="70" max="260" step="2" value="150"><output id="logoSizeVal">150</output></div>
+
+        <h2 class="sec" style="margin-top:20px">Logo background colour</h2>
+        <p class="hint" style="margin:0 0 10px">Change the colour <b>inside / behind the logo</b>. <b>Untick</b> for no colour — logo only, clear background.</p>
+        <div class="toggleRow" style="margin-bottom:8px">
+          <button class="toggle mini" id="logoBgOn" aria-pressed="true" aria-label="Tick for logo background colour, untick for no colour"><span class="tick">✓</span>Logo background colour — untick = no colour</button>
+        </div>
+        <div class="colorRow">
+          <div class="field"><label for="logoBgColor">Logo background colour</label>
+            <input type="color" id="logoBgColor" value="#0b1220"></div>
+        </div>
+        <div class="swatches" id="logoBgSwatches" style="margin-top:0">
+          <button class="swatch" data-logo-bg="#0b1220" style="background:#0b1220" aria-label="Black logo background"></button>
+          <button class="swatch" data-logo-bg="#ffffff" style="background:#ffffff" aria-label="White logo background"></button>
+          <button class="swatch" data-logo-bg="#f5c542" style="background:#f5c542" aria-label="Gold logo background"></button>
+          <button class="swatch" data-logo-bg="#9b111e" style="background:#9b111e" aria-label="Red logo background"></button>
+          <button class="swatch" data-logo-bg="#0b3d2e" style="background:#0b3d2e" aria-label="Green logo background"></button>
+          <button class="swatch" data-logo-bg="#123a6d" style="background:#123a6d" aria-label="Blue logo background"></button>
+          <button class="swatch" data-logo-bg="#f472b6" style="background:#f472b6" aria-label="Pink logo background"></button>
+        </div>
+        <div class="sliderRow"><label for="logoBgOpacity">Background strength</label>
+          <input type="range" id="logoBgOpacity" min="10" max="100" step="5" value="85"><output id="logoBgOpacityVal">85%</output></div>
 
         <h2 class="sec" style="margin-top:22px">Shining orbit rings</h2>
         <div class="toggleRow">
@@ -515,6 +561,7 @@
           <div class="field"><label for="bgMode">Background style</label>
             <select id="bgMode">
               <option value="cover" selected>Fill screen (crop)</option>
+              <option value="fit">Fit original — whole video, no crop</option>
               <option value="blur">Blur background fill</option>
               <option value="color">Colour background</option>
             </select></div>
@@ -602,7 +649,22 @@
         <div class="progressWrap" id="progressWrap"><div id="exportBar"></div></div>
         <div class="status" id="exportStatus"></div>
         <div id="downloadWrap"></div>
-        <div class="note" style="margin-top:16px"><b>Icons:</b> clickable here in the preview. In the downloaded video the icons stay visible on the video the whole time, but no video file (MP4/WebM) can have clickable icons inside it.</div>
+
+        <h2 class="sec" style="margin-top:24px">Short URL page — video + click buttons</h2>
+        <p class="hint" style="margin:0 0 12px">Make <b>one page</b> with your video and gold click buttons under it (WhatsApp, Call, Facebook… — the ticked icons above). Then upload that page to GitHub and shorten its link — that short link is the one you send. No QR needed.</p>
+        <div class="grid2">
+          <div class="field"><label for="shortPageName">Page file name</label>
+            <input type="text" id="shortPageName" value="video"></div>
+          <div class="field"><label for="shortVideoUrl">Video link (only if video is already uploaded somewhere)</label>
+            <input type="text" id="shortVideoUrl" value="" placeholder="Leave empty to put the exported video inside the page"></div>
+        </div>
+        <div class="toolRow" style="margin-top:0">
+          <button class="btn gold" id="btnShortPage">🔗 Make Short URL Page</button>
+        </div>
+        <div class="status" id="shortPageStatus">First tap <b>Export video</b> above, then tap <b>Make Short URL Page</b>.</div>
+        <div id="shortPageWrap"></div>
+        <div class="note"><b>After download:</b> 1) Upload the page file to your GitHub <b>CloudR</b> repo — do <b>not</b> replace the editor <b>index.html</b>. 2) Open the page link once to check the video and buttons work. 3) Paste that link into <b>is.gd</b> to take your short URL, then send the short URL.</div>
+        <div class="note" style="margin-top:16px"><b>Icons:</b> clickable here in the preview and on the Short URL page. In the downloaded video the icons stay visible on the video the whole time, but no video file (MP4/WebM) can have clickable icons inside it.</div>
       </section>
     </div>
   </div>
@@ -626,6 +688,8 @@ var clips = [], selId = null, nextId = 1;
 var playhead = 0, playing = false, lastTs = 0, exporting = false, exportCancel = false;
 var logoImg = null, buttonRects = [];
 var animBgValue = "none";   /* animated background choice */
+var iconStyleValue = "gold"; /* gold only / brand / no colour */
+var lastExport = null;       /* {blob, ext} for the Short URL page */
 var splitMode = 1;          /* 1 = normal, 2/3/4 = split screen places */
 /* Design space is always 720 wide; DH follows the selected social size.
    vidW/vidH are the real export pixels. No copyright/footer text is drawn. */
@@ -636,9 +700,33 @@ function uiScale(){ return clamp(Math.sqrt(DH/1280), 0.55, 1); }
    dropdowns and sliders stay responsive. Export always switches
    the canvas to the full chosen size, so quality is not lost. */
 var previewCap = 360, drawInterval = 40, uiSelecting = false;
+function originalDims(){
+  for(var i=0;i<clips.length;i++){
+    var d = mediaDims(clips[i]);
+    if(d && d.w && d.h) return d;
+  }
+  return null;
+}
 function applyVideoSize(){
-  var parts = $("videoSize").value.split("x");
-  vidW = parseInt(parts[0],10); vidH = parseInt(parts[1],10);
+  var note = $("originalSizeNote");
+  if($("videoSize").value === "original"){
+    var od = originalDims();
+    if(od){
+      var cap = 1920, sc = Math.min(1, cap/Math.max(od.w,od.h));
+      vidW = Math.max(2, Math.round(od.w*sc/2)*2);
+      vidH = Math.max(2, Math.round(od.h*sc/2)*2);
+      if(note) note.innerHTML = "Your original is <b>" + od.w + " × " + od.h + " px</b>" +
+        (sc<1 ? " — download is " + vidW + " × " + vidH + " px (same shape, lighter file)." : " — download is exactly that size.");
+    } else {
+      vidW = 720; vidH = 1280;
+      if(note) note.innerHTML = "<b>Add your video first</b> — then its original width × height is used.";
+    }
+  } else {
+    var parts = $("videoSize").value.split("x");
+    vidW = parseInt(parts[0],10); vidH = parseInt(parts[1],10);
+    var od2 = originalDims();
+    if(note) note.innerHTML = od2 ? "Your original video is <b>" + od2.w + " × " + od2.h + " px</b>." : "";
+  }
   DH = Math.round(DW * vidH / vidW);
   var pw = Math.min(vidW, previewCap);
   canvas.width = pw; canvas.height = Math.round(pw * vidH / vidW);
@@ -818,12 +906,13 @@ $("fileMedia").addEventListener("change", function(e){
       v.addEventListener("loadedmetadata", function(){
         c.sourceDur = v.duration || 5;
         c.duration = clamp(Math.min(8, c.sourceDur), 1, 20);
-        renderTimeline(); syncClipTools();
+        renderTimeline(); syncClipTools(); applyVideoSize();
       });
       clips.push(c); selId = c.id; added++;
     } else if(file.type.indexOf("image") === 0){
       var img = new Image(); img.src = url;
       var c2 = makeClip("image", file.name, 4); c2.url = url; c2.el = img;
+      img.onload = function(){ applyVideoSize(); };
       clips.push(c2); selId = c2.id; added++;
     }
   });
@@ -1019,7 +1108,7 @@ var sliderOutputs = [
   ["brightness","brightnessVal",""],["contrast","contrastVal",""],["saturation","saturationVal",""],
   ["warmth","warmthVal",""],["clarity","clarityVal",""],["vignette","vignetteVal",""],
   ["voiceVol","voiceVolVal",""],["musicVol","musicVolVal",""],["origVol","origVolVal",""],
-  ["iconSize","iconSizeVal",""]
+  ["iconSize","iconSizeVal",""],["logoBgOpacity","logoBgOpacityVal","%"]
 ];
 sliderOutputs.forEach(function(pair){
   $(pair[0]).addEventListener("input", function(){
@@ -1052,7 +1141,13 @@ $("btnResetAdjust").addEventListener("click", function(){
 $("blurAmt").addEventListener("input", function(){
   if(!resettingAdjust && animBgValue==="none" && $("bgMode").value!=="blur") $("bgMode").value = "blur";
 });
-$("bgColor").addEventListener("input", function(){ if(animBgValue==="none") $("bgMode").value = "color"; });
+$("bgColor").addEventListener("input", function(){ if(animBgValue==="none" && $("bgMode").value!=="fit") $("bgMode").value = "color"; });
+$("bgMode").addEventListener("change", function(){
+  if($("bgMode").value==="fit"){
+    $("mediaScale").value = 100;
+    $("mediaScaleVal").textContent = "100%";
+  }
+});
 /* font colour swatches set the headline colour */
 document.querySelectorAll("#fontSwatches .swatch").forEach(function(sw){
   sw.addEventListener("click", function(){ $("textColor").value = sw.getAttribute("data-font-color"); });
@@ -1098,6 +1193,32 @@ document.querySelectorAll("#swatches .swatch").forEach(function(sw){
     $("btnLineColor").value = sw.getAttribute("data-color");
   });
 });
+/* social icon colour: gold only / brand / no colour */
+document.querySelectorAll("[data-icon-style]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    iconStyleValue = btn.getAttribute("data-icon-style");
+    document.querySelectorAll("[data-icon-style]").forEach(function(b){
+      var on = b===btn;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  });
+});
+document.querySelectorAll("#iconBgSwatches .swatch").forEach(function(sw){
+  sw.addEventListener("click", function(){
+    $("iconBgColor").value = sw.getAttribute("data-icon-bg");
+    $("iconBgOn").setAttribute("aria-pressed","true");
+    if(iconStyleValue==="none") document.querySelector('[data-icon-style="gold"]').click();
+  });
+});
+document.querySelectorAll("#logoBgSwatches .swatch").forEach(function(sw){
+  sw.addEventListener("click", function(){
+    $("logoBgColor").value = sw.getAttribute("data-logo-bg");
+    $("logoBgOn").setAttribute("aria-pressed","true");
+  });
+});
+$("logoBgColor").addEventListener("input", function(){ $("logoBgOn").setAttribute("aria-pressed","true"); });
+$("iconBgColor").addEventListener("input", function(){ $("iconBgOn").setAttribute("aria-pressed","true"); });
 
 /* ---------- logo upload ---------- */
 $("btnLogo").addEventListener("click", function(){ $("fileLogo").click(); });
@@ -1684,7 +1805,8 @@ function drawClip(c, local, now, tr, opts){
     if(anim==="zoomout") zoom=1.13-0.13*p;
     if(anim==="pan"){ zoom=1.12; panX=(p-0.5)*70*s; }
   }
-  if(mode==="blur") drawBlurredBg(c.el, dims.w, dims.h, s);
+  if(mode==="blur" || mode==="fit") drawBlurredBg(c.el, dims.w, dims.h, s);
+  if(mode==="fit"){ zoom = 1; panX = 0; } /* whole original video — no crop, no zoom */
   var scalePct = num("mediaScale")/100;
   var rect, panY = 0;
   if(mode==="cover"){
@@ -1695,9 +1817,15 @@ function drawClip(c, local, now, tr, opts){
       panY = (num("mediaY")-42)/58 * H*0.14;
     }
   } else {
-    var mw = W*scalePct;
-    var mh = Math.min(H*0.92, mw*dims.h/dims.w);
-    if(mh >= H*0.92) mw = mh*dims.w/dims.h;
+    var mw, mh;
+    if(mode==="fit"){
+      var fitSc = Math.min(W/dims.w, H/dims.h) * scalePct;
+      mw = dims.w*fitSc; mh = dims.h*fitSc;
+    } else {
+      mw = W*scalePct;
+      mh = Math.min(H*0.92, mw*dims.h/dims.w);
+      if(mh >= H*0.92) mw = mh*dims.w/dims.h;
+    }
     rect = { x:(W-mw)*(num("mediaX")/100), y:(H-mh)*(num("mediaY")/100), w:mw, h:mh };
     ctx.save();
     ctx.shadowColor="rgba(0,0,0,.55)"; ctx.shadowBlur=sb(14*s);
@@ -1742,24 +1870,42 @@ function getIconLinks(){
   if(li && isOn("showLinkedin")) list.push({type:"linkedin", url:li, dot:"#0a66c2"});
   return list;
 }
-/* ---------- social icons (brand colours) ---------- */
+function hexLum(hex){
+  var m=/^#([0-9a-f]{6})$/i.exec(hex||""); if(!m) return 0;
+  var n=parseInt(m[1],16);
+  return (0.299*((n>>16)&255) + 0.587*((n>>8)&255) + 0.114*(n&255))/255;
+}
+/* ---------- social icons: gold only / brand colours / no colour ---------- */
 function drawSocialIcon(cx,cy,d,item,now,s,alpha){
   var r=d/2;
   ctx.save(); ctx.globalAlpha=alpha;
   ctx.shadowColor="rgba(0,0,0,.5)"; ctx.shadowBlur=sb(4*s); ctx.shadowOffsetY=3*s;
+  var style = iconStyleValue, bgOn = isOn("iconBgOn");
+  var glyph = "#fff";
   ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
-  if(item.type==="instagram"){
-    var g=ctx.createLinearGradient(cx-r,cy+r,cx+r,cy-r);
-    g.addColorStop(0,"#feda75"); g.addColorStop(0.35,"#fa7e1e");
-    g.addColorStop(0.62,"#d62976"); g.addColorStop(0.85,"#962fbf"); g.addColorStop(1,"#4f5bd5");
-    ctx.fillStyle=g;
-  } else if(item.type==="tiktok") ctx.fillStyle="#010101";
-  else if(item.type==="web") ctx.fillStyle="#111827";
-  else ctx.fillStyle=item.dot;
-  ctx.fill();
+  if(style==="brand"){
+    if(item.type==="instagram"){
+      var g=ctx.createLinearGradient(cx-r,cy+r,cx+r,cy-r);
+      g.addColorStop(0,"#feda75"); g.addColorStop(0.35,"#fa7e1e");
+      g.addColorStop(0.62,"#d62976"); g.addColorStop(0.85,"#962fbf"); g.addColorStop(1,"#4f5bd5");
+      ctx.fillStyle=g;
+    } else if(item.type==="tiktok") ctx.fillStyle="#010101";
+    else if(item.type==="web") ctx.fillStyle="#111827";
+    else ctx.fillStyle=item.dot;
+    ctx.fill();
+  } else if(style==="gold" && bgOn){
+    /* gold only (or chosen inside colour), dark/gold glyph to match */
+    ctx.fillStyle = $("iconBgColor").value;
+    ctx.fill();
+    glyph = hexLum($("iconBgColor").value) > 0.45 ? "#1a1200" : "#f5c542";
+  } else {
+    /* no colour: clear inside, icon + ring only */
+    glyph = style==="gold" ? "#f5c542" : "#ffffff";
+  }
   ctx.shadowBlur=0; ctx.shadowOffsetY=0;
-  ctx.strokeStyle="rgba(255,255,255,.35)"; ctx.lineWidth=1.3*s; ctx.stroke();
-  ctx.fillStyle="#fff"; ctx.strokeStyle="#fff";
+  ctx.strokeStyle = (style!=="brand" && !bgOn) ? glyph : "rgba(255,255,255,.35)";
+  ctx.lineWidth = (style!=="brand" && !bgOn) ? 2*s : 1.3*s; ctx.stroke();
+  ctx.fillStyle=glyph; ctx.strokeStyle=glyph;
   ctx.textAlign="center"; ctx.textBaseline="middle";
   var t=item.type;
   if(t==="facebook"){
@@ -1777,7 +1923,7 @@ function drawSocialIcon(cx,cy,d,item,now,s,alpha){
     ctx.closePath(); ctx.fill();
   } else if(t==="whatsapp"){
     /* speech bubble with phone inside */
-    ctx.lineWidth=d*0.075; ctx.strokeStyle="#fff";
+    ctx.lineWidth=d*0.075; ctx.strokeStyle=glyph;
     ctx.beginPath(); ctx.arc(cx,cy-d*0.03,d*0.27,Math.PI*0.75,Math.PI*2.05); ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(cx-d*0.2,cy+d*0.16); ctx.lineTo(cx-d*0.3,cy+d*0.34); ctx.lineTo(cx-d*0.02,cy+d*0.24);
@@ -1789,21 +1935,24 @@ function drawSocialIcon(cx,cy,d,item,now,s,alpha){
     ctx.fillText("☎",cx,cy+d*0.02);
   } else if(t==="tiktok"){
     ctx.font="900 "+(d*0.56)+"px Manrope,sans-serif";
-    ctx.fillStyle="#25f4ee"; ctx.fillText("♪",cx-d*0.045,cy-d*0.03);
-    ctx.fillStyle="#fe2c55"; ctx.fillText("♪",cx+d*0.045,cy+d*0.03);
-    ctx.fillStyle="#fff"; ctx.fillText("♪",cx,cy);
+    if(style==="brand"){
+      ctx.fillStyle="#25f4ee"; ctx.fillText("♪",cx-d*0.045,cy-d*0.03);
+      ctx.fillStyle="#fe2c55"; ctx.fillText("♪",cx+d*0.045,cy+d*0.03);
+      ctx.fillStyle="#fff";
+    } else ctx.fillStyle=glyph;
+    ctx.fillText("♪",cx,cy);
   } else if(t==="linkedin"){
     ctx.font="900 "+(d*0.44)+"px Manrope,sans-serif";
     ctx.fillText("in",cx,cy+d*0.02);
   } else if(t==="email"){
     var ew=d*0.56, eh=d*0.4;
-    ctx.lineWidth=d*0.065; ctx.strokeStyle="#fff";
+    ctx.lineWidth=d*0.065; ctx.strokeStyle=glyph;
     rr(cx-ew/2,cy-eh/2,ew,eh,d*0.06); ctx.stroke();
     ctx.beginPath();
     ctx.moveTo(cx-ew/2+d*0.03,cy-eh/2+d*0.04); ctx.lineTo(cx,cy+d*0.05);
     ctx.lineTo(cx+ew/2-d*0.03,cy-eh/2+d*0.04); ctx.stroke();
   } else { /* website globe */
-    ctx.strokeStyle="#f5c542"; ctx.lineWidth=d*0.06;
+    ctx.strokeStyle = style==="brand" ? "#f5c542" : glyph; ctx.lineWidth=d*0.06;
     ctx.beginPath(); ctx.arc(cx,cy,d*0.27,0,Math.PI*2); ctx.stroke();
     ctx.beginPath(); ctx.ellipse(cx,cy,d*0.13,d*0.27,0,0,Math.PI*2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(cx-d*0.27,cy); ctx.lineTo(cx+d*0.27,cy); ctx.stroke();
@@ -1863,8 +2012,12 @@ function drawLogoAt(cx,cy,size,now,s,alpha,scaleMul){
     if(shape==="round"){ ctx.beginPath(); ctx.arc(cx,cy,w/2,0,Math.PI*2); }
     else rr(x,y,w,h, shape==="rounded"?26*s:8*s);
   }
-  shapePath();
-  ctx.fillStyle="rgba(8,12,22,.58)"; ctx.fill();
+  var logoBgOn = isOn("logoBgOn");
+  if(logoBgOn){
+    shapePath();
+    ctx.fillStyle = hexA($("logoBgColor").value, num("logoBgOpacity")/100);
+    ctx.fill();
+  }
   ctx.save(); shapePath(); ctx.clip();
   if(logoImg){
     var pad=w*0.07;
@@ -1872,9 +2025,12 @@ function drawLogoAt(cx,cy,size,now,s,alpha,scaleMul){
     var dw=logoImg.naturalWidth*sc, dh=logoImg.naturalHeight*sc;
     ctx.drawImage(logoImg,cx-dw/2,cy-dh/2,dw,dh);
   } else {
-    var g=ctx.createRadialGradient(cx-w*0.18,cy-w*0.2,4*s,cx,cy,w*0.62);
-    g.addColorStop(0,"#26334d"); g.addColorStop(1,"#070b14");
-    ctx.fillStyle=g; ctx.fillRect(x,y,w,h);
+    if(logoBgOn){
+      /* chosen inside colour is already filled above; soft light on top */
+      var g=ctx.createRadialGradient(cx-w*0.18,cy-w*0.2,4*s,cx,cy,w*0.62);
+      g.addColorStop(0,"rgba(255,255,255,0.16)"); g.addColorStop(1,"rgba(0,0,0,0.18)");
+      ctx.fillStyle=g; ctx.fillRect(x,y,w,h);
+    }
     /* small gem */
     ctx.save(); ctx.translate(cx,cy-h*0.17);
     var R=w*0.15;
@@ -1883,13 +2039,16 @@ function drawLogoAt(cx,cy,size,now,s,alpha,scaleMul){
     ctx.closePath(); ctx.fillStyle="#38bdf8"; ctx.fill();
     ctx.strokeStyle="#e0f2fe"; ctx.lineWidth=1.6*s; ctx.stroke();
     ctx.restore();
-    ctx.fillStyle="#f5c542"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillStyle = (logoBgOn && hexLum($("logoBgColor").value)>0.55) ? "#1a1200" : "#f5c542";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
     ctx.font="900 "+(w*0.21)+"px Archivo,Manrope,sans-serif";
     ctx.fillText("GEMZ",cx,cy+h*0.18);
   }
   ctx.restore();
-  shapePath();
-  ctx.strokeStyle="rgba(255,255,255,.3)"; ctx.lineWidth=1.4*s; ctx.stroke();
+  if(logoBgOn){
+    shapePath();
+    ctx.strokeStyle="rgba(255,255,255,.3)"; ctx.lineWidth=1.4*s; ctx.stroke();
+  }
   ctx.restore();
   if(isOn("logoLine")){
     ctx.save(); ctx.globalAlpha=alpha;
@@ -1928,6 +2087,8 @@ function drawLogoMain(now,s){
 
 /* ---------- text ---------- */
 var FONT_STYLES = {
+  sqftlight:{name:"SquareFeet Light — Montserrat Thin Capitals (sqft web font)", family:"Montserrat,sans-serif", head:200, body:300, detail:400, caps:true, tracking:6},
+  sqftbold:{name:"SquareFeet Bold — Montserrat Bold Capitals (sqft web font)", family:"Montserrat,sans-serif", head:700, body:400, detail:600, caps:true, tracking:4},
   manrope:{name:"Manrope — Modern Clean", family:"Manrope,sans-serif", head:800, body:600, detail:700},
   poppins:{name:"Poppins — Modern Round", family:"Poppins,sans-serif", head:700, body:600, detail:700},
   montserrat:{name:"Montserrat — Modern Geometric", family:"Montserrat,sans-serif", head:800, body:600, detail:700},
@@ -2173,7 +2334,7 @@ function drawGlassCard(now,s,iconsTop){
   var detText=$("details").value.trim();
   if(detText){
     ctx.font=f.detail+" "+(det.size*ui*s)+"px "+f.family;
-    var tw=Math.min(640*s, ctx.measureText(detText).width);
+    var tw=Math.min(640*s, ctx.measureText(f.caps?detText.toUpperCase():detText).width + (f.tracking?f.tracking*ui*s*detText.length:0));
     var dcy=(DH*det.y/100)*s;
     if(iconsTop) dcy=Math.min(dcy, iconsTop*s - det.size*ui*s*0.8);
     glassPanel((DW*det.x/100)*s, dcy, tw+52*s*ui, det.size*ui*s*1.9, det.size*ui*s*0.95, now, s, 1.3);
@@ -2229,6 +2390,8 @@ function drawTextMain(now,s,iconsTop){
     if(blurPx>0.3) ctx.filter="blur("+blurPx.toFixed(1)+"px)";
     ctx.fillStyle=color;
     ctx.font=weight+" "+size+"px "+f.family;
+    if(f.caps) text=text.toUpperCase();
+    try{ ctx.letterSpacing = f.tracking ? (f.tracking*ui*s)+"px" : "0px"; }catch(e){}
     var lines=wrapLines(text,640*s);
     var lineH=size*1.16, totalH=lines.length*lineH, maxW=0;
     lines.forEach(function(ln){ maxW=Math.max(maxW,ctx.measureText(ln).width); });
@@ -2274,6 +2437,7 @@ function drawTextMain(now,s,iconsTop){
       }
       ctx.textAlign="center";
     });
+    try{ ctx.letterSpacing = "0px"; }catch(e){}
     ctx.restore();
     /* generous hit area so the cursor can grab the line easily */
     var rect={key:key,x:cx-maxW/2-24*s,y:cy-totalH/2-18*s,
@@ -2578,6 +2742,8 @@ $("btnExport").addEventListener("click",function(){
     var type=rec.mimeType||mime||"video/webm";
     var ext=type.indexOf("mp4")>=0?"mp4":"webm";
     var blob=new Blob(chunks,{type:type});
+    lastExport = { blob: blob, ext: ext };
+    $("shortPageStatus").innerHTML = "Video ready ✓ Now tap <b>Make Short URL Page</b> below.";
     var url=URL.createObjectURL(blob);
     var mb=(blob.size/1048576).toFixed(1);
     $("exportStatus").textContent="Done ✓ "+vidW+" × "+vidH+" px · "+mb+" MB · "+ext.toUpperCase();
@@ -2606,6 +2772,98 @@ $("btnExport").addEventListener("click",function(){
       setTimeout(function(){ if(rec.state!=="inactive") rec.stop(); },350);
     }
   },200);
+});
+
+/* ---------- Short URL page ----------
+   One downloadable page: video + gold click buttons under it.
+   Upload it to GitHub, open its link, shorten that link (is.gd).
+   The editor alone cannot make a live short URL — a page must be
+   uploaded first; this makes that page in one tap. */
+function escHtml(v){
+  return String(v||"").replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+var ICON_LABELS = { web:"🌐 Website", whatsapp:"WhatsApp", call:"📞 Call",
+  email:"✉ Email", facebook:"Facebook", instagram:"Instagram",
+  youtube:"YouTube", tiktok:"TikTok", linkedin:"LinkedIn" };
+function shortPageHtml(videoSrc, isData){
+  var title = $("headline").value.trim() || "GEMZ";
+  var desc = $("description").value.trim();
+  var det = $("details").value.trim();
+  var logoHtml = "";
+  if(logoImg){
+    try{
+      var lc = document.createElement("canvas");
+      var lsc = Math.min(1, 360/Math.max(logoImg.naturalWidth, logoImg.naturalHeight));
+      lc.width = Math.max(1, Math.round(logoImg.naturalWidth*lsc));
+      lc.height = Math.max(1, Math.round(logoImg.naturalHeight*lsc));
+      lc.getContext("2d").drawImage(logoImg,0,0,lc.width,lc.height);
+      var logoBg = isOn("logoBgOn")
+        ? ' style="background:' + $("logoBgColor").value + '"'
+        : "";
+      logoHtml = '<img class="logo" alt="Logo"' + logoBg + ' src="' + lc.toDataURL("image/png") + '">';
+    }catch(e){ logoHtml = ""; }
+  }
+  var btns = getIconLinks().map(function(it){
+    return '<a class="btn" href="' + escHtml(it.url) + '" target="_blank" rel="noopener">' +
+      escHtml(ICON_LABELS[it.type] || it.type) + '</a>';
+  }).join("\n      ");
+  var mime = isData && lastExport && lastExport.ext==="webm" ? "video/webm" : "video/mp4";
+  return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+  '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+  '<title>' + escHtml(title) + '</title>\n' +
+  '<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;600;700&display=swap" rel="stylesheet">\n' +
+  '<style>\n' +
+  'body{margin:0;background:#05070d;color:#fff;font-family:Montserrat,Arial,sans-serif;text-align:center;padding:22px 16px 40px}\n' +
+  '.logo{width:110px;height:110px;object-fit:contain;border-radius:50%;padding:8px;box-sizing:border-box}\n' +
+  'h1{font-weight:200;letter-spacing:4px;text-transform:uppercase;font-size:30px;margin:16px 0 6px}\n' +
+  'p{font-weight:300;letter-spacing:1px;color:#d8dee9;margin:6px 0}\n' +
+  'video{width:min(100%,520px);max-height:76vh;border-radius:18px;background:#000;margin:16px auto 6px;display:block;box-shadow:0 18px 44px rgba(0,0,0,.6)}\n' +
+  '.btns{max-width:520px;margin:18px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}\n' +
+  '.btn{display:block;padding:16px 10px;border:1.5px solid #f5c542;border-radius:999px;color:#f5c542;text-decoration:none;font-weight:600;letter-spacing:1px;font-size:16px}\n' +
+  '.btn:active,.btn:hover{background:#f5c542;color:#1a1200}\n' +
+  '.det{color:#f5c542;margin-top:22px;font-size:14px;letter-spacing:2px;text-transform:uppercase}\n' +
+  '@media(max-width:460px){.btns{grid-template-columns:1fr 1fr}h1{font-size:24px}}\n' +
+  '</style>\n</head>\n<body>\n  ' + logoHtml + '\n' +
+  '  <h1>' + escHtml(title) + '</h1>\n' +
+  (desc ? '  <p>' + escHtml(desc) + '</p>\n' : '') +
+  '  <video controls autoplay muted loop playsinline src="' + escHtml(videoSrc) + '"></video>\n' +
+  '  <div class="btns">\n      ' + btns + '\n  </div>\n' +
+  (det ? '  <p class="det">' + escHtml(det) + '</p>\n' : '') +
+  '</body>\n</html>\n';
+}
+function offerShortPage(html){
+  var name = ($("shortPageName").value || "video").trim()
+    .replace(/\.html?$/i,"").replace(/[^a-z0-9-_]+/gi,"-").replace(/^-+|-+$/g,"") || "video";
+  var blob = new Blob([html], {type:"text/html"});
+  var mb = (blob.size/1048576).toFixed(1);
+  $("shortPageWrap").innerHTML = "";
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name + ".html";
+  a.textContent = "⬇ Download Short URL Page (" + name + ".html · " + mb + " MB)";
+  a.style.cssText = "display:inline-block;margin-top:10px;background:linear-gradient(135deg,#f5c542,#d99a16);color:#1a1200;text-decoration:none;font-weight:800;padding:13px 20px;border-radius:12px";
+  $("shortPageWrap").appendChild(a);
+  $("shortPageStatus").innerHTML = "Page ready ✓ <b>" + name + ".html</b> (" + mb + " MB). Download it, upload it to GitHub <b>CloudR</b> (do not replace index.html), open its link to check, then shorten that link at <b>is.gd</b> — that is your short URL." +
+    (blob.size > 20*1048576 ? " <b>Note:</b> this page is big because the video is inside it. If GitHub refuses it, export a smaller video size first, or upload the video somewhere and paste its link above." : "");
+}
+$("btnShortPage").addEventListener("click", function(){
+  var pasted = $("shortVideoUrl").value.trim();
+  if(pasted){
+    offerShortPage(shortPageHtml(normUrl(pasted), false));
+    return;
+  }
+  if(!lastExport){
+    $("shortPageStatus").innerHTML = "<b>Export the video first</b> (button above), then tap Make Short URL Page. Or paste a video link above if your video is already uploaded somewhere.";
+    return;
+  }
+  $("shortPageStatus").textContent = "Making your page… putting the video and click buttons inside one file.";
+  var reader = new FileReader();
+  reader.onload = function(){ offerShortPage(shortPageHtml(reader.result, true)); };
+  reader.onerror = function(){
+    $("shortPageStatus").textContent = "The page could not be made from that video. Export again, or paste a video link above.";
+  };
+  reader.readAsDataURL(lastExport.blob);
 });
 
 /* ---------- init ---------- */
